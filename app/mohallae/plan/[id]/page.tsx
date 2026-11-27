@@ -16,6 +16,9 @@ import ClosingBand from "./_components/ClosingBand";
 import TipReveal from "./_components/TipReveal";
 import Facts from "./_components/Facts";
 import { fixSlips } from "@/lib/slips";
+import InviteGate from "./_components/invite/InviteGate";
+import { designFrom, nameFrom, type InviteCard } from "./_components/invite/designs";
+import type { Lang } from "../../content";
 
 /**
  * 새 결과 화면 — 무료 초안 (이슈 #86, 승인 시안 result-comp-3 "날짜별 기둥").
@@ -53,9 +56,47 @@ const getDraft = cache(async (id: string) => {
   return row.itinerary ? { ...row, itinerary: fixSlips(row.itinerary) } : row;
 });
 
-export async function generateMetadata({ params }: PageProps<"/mohallae/plan/[id]">): Promise<Metadata> {
-  const draft = await getDraft((await params).id);
-  return draft?.itinerary ? { title: `${draft.itinerary.tripTitle} — mohallae` } : {};
+export async function generateMetadata({ params, searchParams }: PageProps<"/mohallae/plan/[id]">): Promise<Metadata> {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const draft = await getDraft(id);
+  if (!draft?.itinerary) return {};
+  const design = designFrom(query.inv);
+  if (!design) return { title: `${draft.itinerary.tripTitle} — mohallae` };
+
+  // 초대장 링크: 카톡 · 메시지 미리보기에 뜨는 제목과 그림 (public/invite/og-*.jpg — 초대장 닫힌 모습)
+  const lang = langFrom(query.lang);
+  const from = nameFrom(query.from);
+  const title =
+    lang === "ko"
+      ? from ? `${from}님이 여행 초안을 보냈어요` : "여행 초안이 도착했어요"
+      : from ? `${from} sent you a trip draft` : "A trip draft for you";
+  const description = draft.itinerary.tripTitle;
+  const image = { url: `/invite/og-${design}.jpg`, width: 1200, height: 630 };
+  return {
+    title,
+    description,
+    openGraph: { title, description, images: [image], type: "website", siteName: "mohallae" },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
+
+/**
+ * 받는 사람이 여는 초대장 카드의 내용. 초안에서 만든다 — 지어낸 말은 머리말("같이 갈래?") 한 줄뿐이다.
+ * 날짜별 줄은 앞의 사흘만 (카드 크기가 정해져 있다).
+ */
+function inviteCard(lang: Lang, draft: DraftRow, trip: NonNullable<DraftRow["itinerary"]>, from: string | null): InviteCard {
+  const ko = lang === "ko";
+  const city = draft.destinations[0] ? placeName(lang, draft.destinations[0]) : ko ? "한국" : "Korea";
+  const n = draft.duration_days;
+  const dayWord = n === 1 ? "day" : "days";
+  return {
+    fromLine: from ? `From. ${from}` : ko ? "여행 초안이 도착했어요" : "A trip draft for you",
+    head: ko ? `${city}에서 ${n}일,\n같이 갈래?` : `${n} ${dayWord} in ${city}.\nComing with me?`,
+    title: keepNumberWithWord(trip.tripTitle),
+    meta: `${tripDates(lang, draft.start_date, n)} · ${ko ? `${draft.travelers}명` : `${draft.travelers} ${draft.travelers === 1 ? "traveler" : "travelers"}`}`,
+    days: trip.days.slice(0, 3).map((d) => ({ label: draftCopy.dayNumber[lang](d.dayNumber), text: d.theme })),
+    plaque: ko ? `${city} ${n}일` : `${city} · ${n} ${dayWord}`,
+  };
 }
 
 export default async function DraftPage({ params, searchParams }: PageProps<"/mohallae/plan/[id]">) {
@@ -69,6 +110,11 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/mo
   // 랜딩의 샘플 카드로 들어온 남의 초안인지. 그렇다면 '무료 초안'·링크 보관·$25 버튼 대신
   // '샘플 초안' 표시와 '무료 초안 받기'(내 여행으로)를 보여 준다 — 남의 여행으로 신청이 들어가지 않게.
   const isSample = samples.items.some((s) => s.id === draft.id);
+
+  // 초대장 링크로 들어온 사람(받는 사람). 초대장을 먼저 덮고, 아래 띠에서는 '링크 복사 · 결제' 대신
+  // 샘플처럼 '무료 초안 받기'(내 여행으로)를 보여 준다 — 남의 초안으로 신청이 들어가지 않게.
+  const invite = designFrom(query.inv);
+  const from = nameFrom(query.from);
 
   // AI 생성이 실패한 채 저장된 경우. 빈 화면 대신 다시 해 볼 길을 준다 (예전 화면과 같은 글).
   if (!trip) {
@@ -113,6 +159,7 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/mo
 
   return (
     <div lang={lang} className={`${base.page} flex flex-1 flex-col`}>
+      {invite && <InviteGate design={invite} lang={lang} from={from} card={inviteCard(lang, draft, trip, from)} />}
       <TopBar lang={lang} planId={draft.id} isSample={isSample} />
 
       <main className="flex flex-1 flex-col">
@@ -154,7 +201,7 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/mo
           )}
         </div>
 
-        <ClosingBand planId={draft.id} trip={trip} lang={lang} isSample={isSample} />
+        <ClosingBand planId={draft.id} trip={trip} lang={lang} isSample={isSample} isGuest={!!invite} />
       </main>
     </div>
   );

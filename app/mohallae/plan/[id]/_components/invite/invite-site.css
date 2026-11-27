@@ -1,0 +1,84 @@
+/*
+  사이트에서만 쓰는 덧붙임 — 받는 사람 화면(InviteGate)과 실제 초안 글 길이 대비.
+  시안에서 그대로 옮긴 invite.css 와 따로 둔다 (시안을 다시 옮겨도 여기는 지워지지 않게).
+*/
+
+/* 글꼴: 사이트 글꼴(Figtree + 기기 한글 글꼴)에 맞추고, 큰 제목만 한국 명조(Hahmlet) */
+.mhinv {
+  --f-display: var(--font-hahmlet), "Nanum Myeongjo", "AppleMyungjo", Georgia, serif;
+  --f-body: var(--font-figtree), "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --f-latin: var(--font-figtree), "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+  font-family: var(--f-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 받는 사람 화면: 초안 위에 덮는 초대장 ── */
+.mhinv.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  outline: none;
+  transition: opacity 0.5s ease;
+}
+.mhinv.gate .gate-fit {
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mhinv.gate.fitted .gate-fit {
+  opacity: 1;
+}
+.mhinv.gate.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.mhinv.gate.leaving .gate-fit {
+  transform: scale(1.04);
+}
+/* 폰에서는 무대가 화면 너비를 꽉 채운다 — 둥근 모서리와 그림자는 넓은 화면에서만 */
+@media (max-width: 519px) {
+  .mhinv.gate .stage {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+.mhinv .gate-skip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 2;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgb(0 0 0 / 0.3);
+  color: #fff;
+  font: 600 12.5px/1 var(--f-body);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.mhinv .gate-skip.on-light {
+  background: rgb(1 39 49 / 0.1);
+  color: var(--sea);
+}
+
+/* ── 실제 초안 글은 길이가 제각각이다: 카드 밖으로 넘치지 않게 ── */
+.mhinv .c-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mhinv .c-days li {
+  min-width: 0;
+}
+.mhinv .c-days span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

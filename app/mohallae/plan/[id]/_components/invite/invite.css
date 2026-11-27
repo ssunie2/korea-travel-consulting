@@ -1,0 +1,318 @@
+/*
+  공유 초대장 5종 — 무료 초안을 받은 사람이 처음 보는 화면 (써니 2026-11-24 확정, 시안 아티팩트 '공유 초대장 시안'에서 옮김).
+  시안 파일의 CSS 를 그대로 가져와 모든 규칙 앞에 .mhinv 를 붙였다 → 이 화면 밖으로 새지 않는다.
+  움직임 이름(@keyframes)도 mhinv- 를 붙여 사이트의 다른 움직임과 겹치지 않게 했다. 그림은 public/invite/.
+  손으로 고치지 말고 시안을 고친 뒤 다시 옮기는 편이 안전하다 (옮기는 스크립트: port_css.py, 저장소 밖).
+*/
+/* 모할래 무료 초안을 공유받은 사람이 처음 보는 '초대장' 시안. 폰 무대를 나란히 두고 눌러서 연다.
+   1 · 3번은 써니가 고른 것(2026-11-22). 힉스필드 그림으로 다듬었다(모시 조각보 천 · 서울 밤 그림).
+   4 · 5 · 6번은 고르지 않아 빼고(index.v2.html 에 남김) 7 · 8 · 9번을 힉스필드 그림 + 코드 움직임으로 만들었다.
+   그림은 img/ 폴더 — GPT Image 2.6 로 만들어 webp 로 줄였다. 번호는 써니가 부르는 이름이라 그대로 쓴다.
+   색: 모할래 글자색(바다) · 다람쥐 o(살구) 위에 한지 · 쪽빛 · 청자 · 솔잎을 얹었다. 비교 화면 바탕은 #F1F2F4.
+   핵심 순간 — 7: 초롱에 불이 켜지고 골목으로 걸어 들어감 · 8: 자개함 뚜껑이 열리며 빛 · 9: 까치가 떨어뜨린 편지가 펼쳐짐. */
+.mhinv{
+  --page:#F1F2F4; --ink:#0E1428; --ink2:#4B5161; --ink3:#6B7080; --line:#DFE2E8;
+  --sea:#012731; --apricot:#C9784F; --apricot-hi:#EBA985;
+  --hanji:#F6F1E6; --hanji-2:#E8DDC8; --inju:#C2392E; --jjok:#2E4A86; --pine:#3F6B58; --rose:#D9928E; --sand:#E3D3B5;
+  --wood:#3A281D;
+  --f-display:"Hahmlet","Nanum Myeongjo",Georgia,serif;
+  --f-body:"Noto Sans KR","Figtree",system-ui,-apple-system,sans-serif;
+  --f-latin:"Figtree","Noto Sans KR",system-ui,sans-serif;
+  --patch:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' fill='%23E3D3B5'/><rect width='70' height='46' fill='%23C9784F'/><rect x='70' width='50' height='72' fill='%232E4A86'/><rect y='46' width='38' height='74' fill='%233F6B58'/><rect x='38' y='46' width='32' height='40' fill='%23D9928E'/><rect x='70' y='72' width='50' height='48' fill='%23F6F1E6'/><rect x='38' y='86' width='32' height='34' fill='%23012731'/><path d='M70 0V120M0 46H70M38 46V120M70 72H120M38 86H70' stroke='%23F6F1E6' stroke-opacity='.6' stroke-width='1.2' stroke-dasharray='3 2.5' fill='none'/></svg>");
+  --grain:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .24 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  color-scheme:light;
+}
+.mhinv *{box-sizing:border-box}
+.mhinv button{font:inherit;color:inherit}
+/* ── 맨 위 ── */
+.mhinv :focus-visible{outline:2.5px solid var(--apricot);outline-offset:3px}
+.mhinv ::selection{background:rgb(201 120 79/.26);color:inherit}
+/* ── 폰 무대 (세 시안 공통) ── */
+.mhinv .stage{position:relative;width:340px;height:660px;flex:none;overflow:hidden;border-radius:34px;isolation:isolate;
+  box-shadow:0 1px 2px rgb(14 20 40/.08),0 24px 50px -24px rgb(14 20 40/.45);user-select:none;-webkit-user-select:none}
+.mhinv .trigger{position:absolute;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mhinv .stage.st1 .trigger{pointer-events:none}
+.mhinv .hint{position:absolute;left:0;right:0;text-align:center;margin:0;font-size:13.5px;line-height:1.55;transition:opacity .35s}
+.mhinv .hint b{display:block;font-family:var(--f-display);font-weight:600;font-size:16px;margin-bottom:2px}
+.mhinv .hint .tap{animation:mhinv-breathe 2.4s ease-in-out infinite}
+.mhinv .stage.st1 .hint{opacity:0}
+@keyframes mhinv-breathe{0%,100%{opacity:.55}50%{opacity:1}}
+.mhinv .ln{display:block}
+/* 열린 초대장 (공통 뼈대) */
+.mhinv .card{position:absolute;inset:40px 20px;z-index:1}
+.mhinv .card-in{position:relative;height:100%;display:flex;flex-direction:column;padding:34px 26px 24px}
+.mhinv .c-from{margin:0;font-family:var(--f-latin);font-size:13px;font-weight:600;letter-spacing:.02em}
+.mhinv .c-head{margin:14px 0 0;font-family:var(--f-display);font-weight:700;font-size:31px;line-height:1.22;letter-spacing:-.02em}
+.mhinv .c-title{margin:16px 0 0;font-size:15px;line-height:1.55;font-weight:500}
+.mhinv .c-meta{margin:8px 0 0;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.mhinv .c-days{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}
+.mhinv .c-days li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45}
+.mhinv .c-days b{flex:none;font-family:var(--f-latin);font-size:12px;font-weight:700;letter-spacing:.03em;min-width:3.6em}
+.mhinv .c-cta{margin-top:auto;border:0;border-radius:999px;height:50px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--f-body)}
+.mhinv .c-made{margin:14px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11.5px}
+.mhinv .c-made svg{height:13px;width:auto;aspect-ratio:825.7/157.27}
+.mhinv .rv{opacity:0;translate:0 12px;transition:opacity .5s ease,translate .65s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*95ms)}
+.mhinv .stage.reveal .rv{opacity:1;translate:0 0}
+/* ════ 시안 1 · 옥빛 비단 보자기 (힉스필드 그림: 묶인 보자기 · 풀린 보자기 · 노리개) ════ */
+.mhinv .s1{background:radial-gradient(120% 70% at 50% 42%,#15485a 0%,#0a313d 46%,#03202a 100%);color:var(--hanji)}
+.mhinv .s1 .glow{position:absolute;inset:0;background:radial-gradient(52% 32% at 50% 47%,rgb(190 235 220/.22),transparent 70%);transition:opacity 1s;opacity:.8}
+.mhinv .s1.st3 .glow{opacity:.35}
+/* 보자기 한 벌: 묶인 그림과 풀린 그림이 같은 자리에 겹쳐 있다 */
+.mhinv .bjwrap{position:absolute;z-index:2;left:35px;top:175px;width:270px;height:259px;transform-origin:50% 70%;transition:transform 1.05s cubic-bezier(.16,1,.3,1),filter .8s ease}
+.mhinv .s1.st3 .bjwrap{transform:translateY(205px) scale(.56);filter:brightness(.78) saturate(.9)}
+.mhinv .bj{position:absolute;inset:0;animation:mhinv-float 3.6s ease-in-out infinite}
+@keyframes mhinv-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.mhinv .s1.st1 .bj{animation:mhinv-tug .62s cubic-bezier(.3,0,.2,1)}
+@keyframes mhinv-tug{0%{scale:1}35%{scale:1.025 .982}70%{scale:.992 1.01}100%{scale:1}}
+.mhinv .bj img{position:absolute;left:0;top:0;width:100%;display:block}
+.mhinv .bjc{transition:opacity .45s ease}
+.mhinv .bjo{opacity:0;scale:1.05;transition:opacity .6s ease,scale 1.1s cubic-bezier(.16,1,.3,1)}
+/* 같은 그림을 매듭 둘레만 남겨 노리개 위에 겹친다 → 끈 윗부분이 매듭 주름 속으로 숨는다 */
+.mhinv .bjk{-webkit-mask:radial-gradient(11.8% 9% at 47.9% 25.5%,#000 97%,transparent 100%);mask:radial-gradient(11.8% 9% at 47.9% 25.5%,#000 97%,transparent 100%);transition:opacity .45s ease}
+.mhinv .s1.st2 .bjc,.mhinv .s1.st2 .bjk,.mhinv .s1.st2 .bjs{opacity:0}
+.mhinv .s1.st2 .bjo{opacity:1;scale:1}
+/* 얇은 비단 위로 윤기가 천천히 흐른다: 묶인 보자기 모양으로만 보이게(mask) */
+.mhinv .bjs{position:absolute;inset:0;pointer-events:none;-webkit-mask:url("/invite/bojagi-closed.webp") center/100% 100% no-repeat;mask:url("/invite/bojagi-closed.webp") center/100% 100% no-repeat;
+  background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.34) 48%,rgb(225 255 244/.14) 53%,transparent 60%) 0 0/300% 100%;mix-blend-mode:screen;
+  animation:mhinv-silk 4.6s cubic-bezier(.45,0,.3,1) infinite;transition:opacity .3s ease}
+@keyframes mhinv-silk{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+/* 매듭 사이로 새어 나오는 빛 */
+.mhinv .kglow{position:absolute;left:75px;top:2px;width:120px;height:120px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgb(255 246 222/.95) 0%,rgb(240 214 150/.4) 30%,transparent 58%);mix-blend-mode:screen;opacity:0;scale:.5;transition:opacity .45s ease,scale .8s cubic-bezier(.16,1,.3,1)}
+.mhinv .s1.st1 .kglow{opacity:1;scale:1.25}
+.mhinv .s1.st2 .kglow{opacity:0;transition-duration:.9s}
+/* 매듭에 매단 붉은 노리개: 늘 살랑이다가, 누르면 크게 흔들리고 풀려 떨어진다 */
+.mhinv .nori{position:absolute;left:118px;top:75px;width:43px;transform-origin:50% 7%;filter:drop-shadow(0 7px 6px rgb(0 18 24/.38));animation:mhinv-sway 3.2s ease-in-out infinite;
+  transition:translate .95s cubic-bezier(.55,0,.85,.35),opacity .5s ease .45s}
+.mhinv .nori img{display:block;width:100%;-webkit-mask:linear-gradient(180deg,rgb(0 0 0/.5) 6%,#000 11%);mask:linear-gradient(180deg,rgb(0 0 0/.5) 6%,#000 11%)}
+@keyframes mhinv-sway{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.mhinv .s1.st1 .nori{animation:mhinv-swing 1.1s cubic-bezier(.3,0,.3,1) forwards}
+@keyframes mhinv-swing{0%{rotate:-3deg}18%{rotate:21deg}40%{rotate:-15deg}62%{rotate:9deg}82%{rotate:-4deg}100%{rotate:12deg}}
+.mhinv .s1.st2 .nori{translate:14px 360px;opacity:0}
+.mhinv .bloom{position:absolute;z-index:3;left:50%;top:300px;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgb(255 250 232/.9),rgb(200 238 224/.32) 36%,transparent 66%);opacity:0;scale:.2;transition:opacity .55s ease,scale 1.2s cubic-bezier(.16,1,.3,1)}
+.mhinv .s1.st2 .bloom{opacity:1;scale:1}
+.mhinv .s1.st3 .bloom{opacity:.4}
+/* 풀리는 순간 흩날리는 꽃잎 같은 빛 조각 (매듭 자리에서) */
+.mhinv .confetti{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
+.mhinv .s1 .confetti{left:168px;top:244px}
+.mhinv .confetti i{position:absolute;width:9px;height:6px;margin:-3px -4.5px;border-radius:50%;background:var(--c);animation:mhinv-pop 1.5s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes mhinv-pop{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:1}100%{transform:translate(calc(var(--dx)*1.15),calc(var(--dy) + 90px)) rotate(calc(var(--r)*2)) scale(.9);opacity:0}}
+.mhinv .s1 .hint{bottom:56px;color:rgb(246 241 230/.86)}
+/* 초대장: 풀린 보자기(상자) 안에서 떠오른다. 그림자는 바깥 틀(c1wrap)이 그린다 */
+.mhinv .c1wrap{position:absolute;inset:0;z-index:4;filter:drop-shadow(0 26px 30px rgb(0 8 12/.6))}
+.mhinv .c1{inset:40px 24px 156px;background:var(--grain),var(--hanji);color:var(--sea);border-radius:20px;
+  opacity:0;transform:translateY(250px) scale(.3);transform-origin:50% 100%;transition:transform 1s cubic-bezier(.16,1,.3,1),opacity .35s ease}
+.mhinv .s1.st3 .c1{opacity:1;transform:none}
+.mhinv .c1::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(105deg,transparent 30%,rgb(255 255 255/.3) 45%,transparent 60%),linear-gradient(155deg,#a3d8c7,#4e9b88 50%,#1f5f52);border-bottom:3px solid var(--inju);border-radius:20px 20px 0 0}
+.mhinv .c1 .card-in{padding:32px 24px 22px}
+.mhinv .c1 .c-from{color:var(--inju)}
+.mhinv .c1 .c-title{color:var(--ink)}
+.mhinv .c1 .c-meta{color:var(--ink2)}
+.mhinv .c1 .c-days li{color:var(--ink)}
+.mhinv .c1 .c-days b{color:var(--sea);display:flex;align-items:center;gap:7px}
+.mhinv .c1 .c-days b::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--inju)}
+.mhinv .c1 .c-days li:nth-child(2) b::before{background:#4e9b88}
+.mhinv .c1 .c-days li:nth-child(3) b::before{background:#d9b24f}
+.mhinv .c1 .c-cta{background:var(--sea);color:var(--hanji)}
+.mhinv .c1 .c-made{color:var(--ink3)}
+.mhinv .c1 .wm{color:var(--sea);--wm-o:var(--apricot);--wm-eye:var(--sea)}
+/* ════ 시안 3 · 미닫이문 ════ */
+.mhinv .s3{background:linear-gradient(180deg,#061a24 0%,#0c3140 58%,#1b4c58 100%);color:var(--hanji)}
+.mhinv .scene{position:absolute;inset:0;z-index:0;background:url("/invite/seoulnight.webp") center 40%/cover;transform:scale(1.16);transition:transform 3.4s cubic-bezier(.16,1,.3,1)}
+.mhinv .s3.st2 .scene{transform:scale(1)}
+.mhinv .scrim3{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgb(3 18 26/.78) 0%,rgb(3 18 26/.58) 42%,rgb(3 18 26/.1) 72%,transparent 85%);opacity:0;transition:opacity 1s ease}
+.mhinv .s3.reveal .scrim3{opacity:1}
+/* 달: 글씨용 어둠막(scrim3)에서 달 자리만 비우고, 노란 빛을 겹쳐 밝힌다 */
+.mhinv .scrim3{-webkit-mask:radial-gradient(circle at 302px 70px,transparent 0 33px,#000 52px);mask:radial-gradient(circle at 302px 70px,transparent 0 33px,#000 52px)}
+.mhinv .moon3,.mhinv .moon3g{position:absolute;z-index:2;left:222px;top:-10px;width:160px;height:160px;pointer-events:none;opacity:0;transition:opacity 1.4s ease .5s}
+.mhinv .moon3{mix-blend-mode:multiply;background:radial-gradient(circle,rgb(255 214 96) 0 31px,transparent 33.5px)}
+.mhinv .moon3g{mix-blend-mode:screen;background:radial-gradient(circle,rgb(255 214 110/.38) 0 30px,rgb(255 196 80/.3) 33px,rgb(255 190 80/.12) 52px,transparent 78px)}
+.mhinv .s3.st2 .moon3,.mhinv .s3.st2 .moon3g{opacity:1}
+.mhinv .snow{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.4s}
+.mhinv .s3.reveal .snow{opacity:1}
+.mhinv .flake{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:rgb(255 255 255/.85);animation:mhinv-fall var(--d) linear var(--dl) infinite}
+@keyframes mhinv-fall{0%{transform:translate(0,-10px)}50%{transform:translate(var(--sw),340px)}100%{transform:translate(0,690px)}}
+.mhinv .c3{inset:52px 22px 34px;z-index:4;color:var(--hanji)}
+.mhinv .c3 .card-in{padding:20px 6px 0}
+.mhinv .c3 .c-from{color:var(--apricot-hi)}
+.mhinv .c3 .c-head{font-size:34px}
+.mhinv .c3 .c-title{color:rgb(246 241 230/.92)}
+.mhinv .c3 .c-meta{color:rgb(246 241 230/.7)}
+.mhinv .c3 .c-days li{color:var(--hanji)}
+.mhinv .c3 .c-days b{color:var(--apricot-hi)}
+.mhinv .c3 .c-cta{margin-top:30px;background:var(--apricot-hi);color:var(--sea)}
+/* 도시 불빛 위라 글씨 둘레에 어둠을 살짝 둘러 읽히게 */
+.mhinv .c3 .c-made{color:rgb(246 241 230/.94);filter:drop-shadow(0 1px 5px rgb(3 18 26/.95)) drop-shadow(0 0 10px rgb(3 18 26/.7))}
+.mhinv .c3 .wm{color:var(--hanji);--wm-o:var(--apricot-hi);--wm-eye:var(--sea)}
+/* 방 안: 벽은 문틀의 큰 그림자로 칠해서, 문이 열리면 틀 안으로 바깥 밤이 보인다 */
+.mhinv .house{position:absolute;inset:0;z-index:5;transform-origin:170px 330px;transition:transform 1s cubic-bezier(.55,0,.35,1),opacity .7s ease .3s}
+.mhinv .s3.st3 .house{transform:scale(2.6);opacity:0;pointer-events:none}
+.mhinv .frame{position:absolute;display:block;z-index:1;left:40px;top:150px;width:260px;height:380px;border:11px solid var(--wood);border-radius:3px;overflow:hidden;
+  box-shadow:0 0 0 900px #1c130e,inset 0 0 0 2px #4a3426}
+.mhinv .frame::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--wood);z-index:2;transition:opacity .3s}
+.mhinv .s3.st2 .frame::after{opacity:0}
+.mhinv .door{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.05s cubic-bezier(.65,0,.25,1),filter .6s;
+  background:
+    radial-gradient(120% 70% at 50% 42%,#fff2d3 0%,#f4d79f 55%,#d9ad73 100%);overflow:hidden;
+  animation:mhinv-lamp 3.2s ease-in-out infinite}
+/* 창살은 창호지 위 한 겹(::after). 굵은 가로살은 19px 간격 가는 살과 같은 자리(6번째·13번째)에 얹어 한 줄로 보이게 */
+.mhinv .door::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
+    repeating-linear-gradient(90deg,var(--wood) 0 4px,transparent 4px 28.5px),
+    linear-gradient(0deg,transparent 0 114px,var(--wood) 114px 118px,transparent 118px 247px,var(--wood) 247px 251px,transparent 251px),
+    repeating-linear-gradient(0deg,var(--wood) 0 3px,transparent 3px 19px)}
+.mhinv .dl{left:0;border-right:2px solid var(--wood)}
+.mhinv .dr{right:0;border-left:2px solid var(--wood)}
+@keyframes mhinv-lamp{0%,100%{filter:brightness(.96)}50%{filter:brightness(1.07)}}
+.mhinv .s3.st1 .door{animation:none;filter:brightness(1.15)}
+.mhinv .s3.st2 .dl{transform:translateX(-102%)}
+.mhinv .s3.st2 .dr{transform:translateX(102%)}
+.mhinv .ring{position:absolute;z-index:3;top:47%;width:28px;height:44px;color:var(--apricot);transform-origin:50% 4px;animation:mhinv-sway 4.5s ease-in-out infinite}
+.mhinv .dl .ring{right:6px}
+.mhinv .dr .ring{left:6px}
+.mhinv .ring::before{content:"";position:absolute;left:50%;top:-2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f0b68f,#9b5534);box-shadow:0 1px 2px rgb(0 0 0/.4)}
+.mhinv .ring svg{position:absolute;left:0;top:8px;width:28px;height:31px;filter:drop-shadow(0 2px 2px rgb(40 20 5/.45))}
+@keyframes mhinv-sway{0%,100%{rotate:0deg}50%{rotate:2.5deg}}
+.mhinv .s3.st1 .ring{animation:mhinv-knock .9s ease-out}
+@keyframes mhinv-knock{0%{rotate:0deg}18%{rotate:22deg}38%{rotate:-15deg}58%{rotate:9deg}78%{rotate:-4deg}100%{rotate:0deg}}
+.mhinv .plaque{position:absolute;z-index:2;left:50%;top:92px;transform:translateX(-50%);padding:7px 18px 8px;background:linear-gradient(180deg,#4a3324,#35241a);border-radius:4px;
+  color:#f3d9b6;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.06em;white-space:nowrap;box-shadow:0 6px 14px -6px rgb(0 0 0/.6)}
+.mhinv .maru{position:absolute;z-index:2;left:0;right:0;top:541px;height:30px;background:repeating-linear-gradient(90deg,#3b281c 0 46px,#33231a 46px 48px);box-shadow:0 -1px 0 #5a3f2c inset}
+.mhinv .maru::after{content:"";position:absolute;left:40px;right:40px;top:0;height:30px;background:linear-gradient(180deg,rgb(186 214 236/.5),transparent);opacity:0;transition:opacity .8s ease .25s}
+.mhinv .s3.st2 .maru::after{opacity:1}
+.mhinv .s3 .hint{z-index:5;bottom:50px;color:rgb(243 217 182/.85)}
+.mhinv .s3.st1 .hint{opacity:0}
+/* ════ 시안 7 · 청사초롱 골목 ════ */
+.mhinv .s7{background:#0a2433;color:var(--hanji)}
+.mhinv .alley{position:absolute;inset:0;background:url("/invite/alley.webp") center 62%/cover;filter:brightness(.82) saturate(.92);transform-origin:50% 64%;
+  transition:transform 1.7s cubic-bezier(.45,0,.2,1),filter 1s ease}
+.mhinv .s7.st1 .alley{filter:brightness(.98) saturate(1.05)}
+.mhinv .s7.st2 .alley{transform:scale(1.22)}
+.mhinv .warm{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(85% 48% at 50% 24%,rgb(255 196 130/.5),transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity 1s ease}
+.mhinv .s7.st1 .warm{opacity:1}
+.mhinv .lanternbox{position:absolute;z-index:3;left:50%;top:-8px;width:94px;height:282px;margin-left:-47px;transform-origin:50% 30%;transition:transform 1.45s cubic-bezier(.55,0,.3,1),opacity .6s ease .9s}
+.mhinv .s7.st2 .lanternbox{transform:translateY(-300px) scale(1.9);opacity:0}
+.mhinv .lantern{position:absolute;display:block;inset:0;transform-origin:50% 0;animation:mhinv-lsway 4.2s ease-in-out infinite}
+@keyframes mhinv-lsway{0%,100%{rotate:-2.6deg}50%{rotate:2.6deg}}
+.mhinv .lantern img{width:100%;height:100%;display:block;filter:brightness(.6) saturate(.85);transition:filter .5s ease}
+.mhinv .s7.st1 .lantern img{filter:brightness(1.18) saturate(1.15)}
+/* 불빛: 초롱 그림 모양 그대로(mask) 안쪽이 밝아지고 깜빡인다 */
+.mhinv .lit{position:absolute;inset:0;-webkit-mask:url("/invite/lantern.webp") center/100% 100% no-repeat;mask:url("/invite/lantern.webp") center/100% 100% no-repeat;
+  background:radial-gradient(60% 34% at 50% 52%,rgb(255 236 200/.95),rgb(255 190 120/.35) 60%,transparent 90%);mix-blend-mode:screen;opacity:0;transition:opacity .5s ease}
+.mhinv .s7.st1 .lit{opacity:1;animation:mhinv-flicker 2.4s ease-in-out .5s infinite}
+@keyframes mhinv-flicker{0%,100%{opacity:1}43%{opacity:.82}47%{opacity:.95}70%{opacity:.88}}
+.mhinv .lglow{position:absolute;left:50%;top:52%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgb(255 200 140/.55),rgb(255 170 110/.18) 40%,transparent 68%);opacity:0;scale:.6;transition:opacity .6s ease,scale 1s cubic-bezier(.16,1,.3,1)}
+.mhinv .s7.st1 .lglow{opacity:1;scale:1}
+.mhinv .scrim7{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgb(4 20 30/.9) 0%,rgb(4 20 30/.72) 52%,rgb(4 20 30/.35) 78%,rgb(4 20 30/.55) 100%);opacity:0;transition:opacity .9s ease}
+.mhinv .s7.st3 .scrim7{opacity:1}
+.mhinv .s7 .hint{z-index:5;bottom:44px;color:rgb(246 241 230/.9);text-shadow:0 1px 8px rgb(0 0 0/.5)}
+.mhinv .c7{z-index:5;inset:64px 24px 32px;color:var(--hanji)}
+.mhinv .c7 .card-in,.mhinv .c8 .card-in,.mhinv .c9 .card-in{padding:0}
+.mhinv .c7 .c-from{color:var(--apricot-hi)}
+.mhinv .c7 .c-head,.mhinv .c8 .c-head,.mhinv .c9 .c-head{margin-top:10px;font-size:30px}
+.mhinv .c7 .c-title{color:rgb(246 241 230/.94)}
+.mhinv .c7 .c-meta{color:rgb(246 241 230/.74)}
+.mhinv .c7 .c-days li{color:var(--hanji)}
+.mhinv .c7 .c-days b{color:var(--apricot-hi);display:flex;align-items:center;gap:8px}
+.mhinv .c7 .c-days b::before{content:"";width:6px;height:12px;border-radius:2px;background:linear-gradient(180deg,#3d5bb8 50%,#c8363a 50%)}
+.mhinv .c7 .c-cta{background:var(--apricot-hi);color:var(--sea)}
+.mhinv .c7 .c-made{color:rgb(246 241 230/.72)}
+.mhinv .c7 .wm{color:var(--hanji);--wm-o:var(--apricot-hi);--wm-eye:#0a2433}
+/* ════ 시안 8 · 나전 자개함 ════ */
+.mhinv .s8{background:radial-gradient(90% 60% at 50% 46%,#3a1d14 0%,#1d0e0a 55%,#0d0605 100%);color:var(--hanji)}
+.mhinv .boxwrap{position:absolute;z-index:3;left:34px;top:226px;width:272px;height:280px;transform-origin:50% 60%;transition:transform 1s cubic-bezier(.16,1,.3,1),opacity .8s ease}
+.mhinv .s8.st3 .boxwrap{transform:translateY(200px) scale(.5);opacity:.85}
+.mhinv .box{position:absolute;display:block;inset:0;animation:mhinv-float 3.8s ease-in-out infinite}
+.mhinv .s8.st1 .box{animation:mhinv-shake .45s ease-in-out}
+@keyframes mhinv-shake{0%,100%{rotate:0deg;translate:0 0}20%{rotate:-2.2deg;translate:-2px 0}45%{rotate:2deg;translate:2px -2px}70%{rotate:-1.2deg}}
+.mhinv .box img,.mhinv .shine{position:absolute;left:50%;bottom:0;translate:-50% 0;display:block}
+.mhinv .box .bc{width:272px;transition:opacity .3s ease}
+.mhinv .box .bo{width:272px;opacity:0;transition:opacity .35s ease}
+.mhinv .s8.st2 .box .bc,.mhinv .s8.st2 .shine{opacity:0}
+.mhinv .s8.st2 .box .bo{opacity:1}
+/* 자개 위로 흐르는 무지갯빛: 닫힌 함 그림 모양으로만 보이게(mask) */
+.mhinv .shine{width:272px;height:206px;-webkit-mask:url("/invite/box-closed.webp") center/100% 100% no-repeat;mask:url("/invite/box-closed.webp") center/100% 100% no-repeat;
+  background:linear-gradient(105deg,transparent 38%,rgb(170 220 255/.5) 45%,rgb(255 200 235/.55) 50%,rgb(200 255 225/.45) 55%,transparent 62%) 0 0/320% 100%;
+  mix-blend-mode:screen;animation:mhinv-nacre 3.6s cubic-bezier(.45,0,.3,1) infinite;transition:opacity .3s ease}
+@keyframes mhinv-nacre{0%{background-position:100% 0}60%,100%{background-position:0% 0}}
+.mhinv .burst{position:absolute;left:50%;top:44%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgb(255 226 170/.85),rgb(235 169 100/.3) 35%,transparent 66%);opacity:0;scale:.2;transition:opacity .5s ease,scale 1.1s cubic-bezier(.16,1,.3,1)}
+.mhinv .s8.st2 .burst{opacity:1;scale:1}
+.mhinv .s8.st3 .burst{opacity:.55}
+.mhinv .sparks{position:absolute;left:50%;top:46%;width:0;height:0;pointer-events:none}
+.mhinv .spark{position:absolute;width:7px;height:7px;margin:-3.5px;rotate:45deg;background:var(--c);border-radius:1px;animation:mhinv-rise 1.6s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes mhinv-rise{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+.mhinv .s8 .hint{z-index:5;bottom:52px;color:rgb(246 230 214/.86)}
+.mhinv .c8{z-index:4;inset:34px 22px 176px;color:var(--sea);border-radius:18px;background:#f8f2e6;box-shadow:0 30px 50px -24px rgb(0 0 0/.75);
+  opacity:0;transform:translateY(240px) scale(.32);transform-origin:50% 100%;transition:transform 1s cubic-bezier(.16,1,.3,1),opacity .4s ease}
+.mhinv .s8.st3 .c8{opacity:1;transform:none}
+.mhinv .c8::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:18px 18px 0 0;
+  background:linear-gradient(90deg,#c9e6f2,#f3d3e6 22%,#d6f0dd 44%,#f6e7c8 62%,#cfd8f5 82%,#f3d3e6)}
+.mhinv .c8 .card-in{padding:30px 24px 22px}
+.mhinv .c8 .c-from,.mhinv .c8 .c-days b{color:#7c5d22}
+.mhinv .c8 .c-title,.mhinv .c8 .c-days li{color:var(--ink)}
+.mhinv .c8 .c-meta{color:var(--ink2)}
+.mhinv .c8 .c-cta{background:#1d0e0a;color:#f8f2e6}
+.mhinv .c8 .c-made{color:var(--ink3)}
+.mhinv .c8 .wm{color:var(--sea);--wm-o:var(--apricot);--wm-eye:var(--sea)}
+/* ════ 시안 9 · 까치 소식 ════ */
+.mhinv .s9{background:#f3ead8;color:var(--sea)}
+.mhinv .pine{position:absolute;inset:0;background:url("/invite/pine.webp") center 50%/cover}
+.mhinv .bird{position:absolute;z-index:3;left:0;top:0;width:150px;height:134px;transform:translate(380px,40px);pointer-events:none}
+.mhinv .bird img{position:absolute;inset:0;width:100%;height:100%}
+.mhinv .bird .wd{translate:-0.8% -0.3%}
+/* 날갯짓 한 번 = 위 → 가운데 → 아래 → 가운데. 그림 세 장을 번갈아 띄운다 */
+.mhinv .bird .wu{animation:mhinv-fU .34s linear infinite}
+.mhinv .bird .wm{animation:mhinv-fM .34s linear infinite}
+.mhinv .bird .wd{animation:mhinv-fD .34s linear infinite}
+@keyframes mhinv-fU{0%,24.9%{opacity:1}25%,100%{opacity:0}}
+@keyframes mhinv-fM{0%,24.9%{opacity:0}25%,49.9%{opacity:1}50%,74.9%{opacity:0}75%,100%{opacity:1}}
+@keyframes mhinv-fD{0%,49.9%{opacity:0}50%,74.9%{opacity:1}75%,100%{opacity:0}}
+/* 날개를 내려칠 때 몸이 살짝 떠오르고, 들어 올릴 때 가라앉는다 */
+.mhinv .bird .full,.mhinv .bird .empty{animation:mhinv-bob .34s ease-in-out infinite}
+@keyframes mhinv-bob{0%,100%{translate:0 2.5px}62%{translate:0 -2.5px}}
+.mhinv .s9.st1 .bird{animation:mhinv-flyin 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes mhinv-flyin{0%{transform:translate(380px,40px) rotate(-6deg)}55%{transform:translate(170px,120px) rotate(4deg)}100%{transform:translate(104px,172px) rotate(0deg)}}
+/* 편지를 떨어뜨리면 편지 없이 부리만 있는 그림(.empty)으로 바꾸고, 진짜 편지(.letter)가 떨어진다 */
+.mhinv .bird .full,.mhinv .bird .empty{position:absolute;inset:0}
+.mhinv .bird .empty{visibility:hidden}
+.mhinv .s9.st2 .bird .full{visibility:hidden}
+.mhinv .s9.st2 .bird .empty{visibility:visible}
+.mhinv .s9.st2 .bird{animation:mhinv-flyoff 1.1s cubic-bezier(.5,0,.75,.4) .2s both}
+@keyframes mhinv-flyoff{0%{transform:translate(104px,172px) rotate(0deg)}100%{transform:translate(-230px,-150px) rotate(-10deg)}}
+.mhinv .letter{position:absolute;z-index:4;left:0;top:0;width:58px;height:40px;opacity:0;pointer-events:none;border-radius:3px;
+  background:linear-gradient(160deg,#fbf6ea,#efe3cb);box-shadow:0 6px 14px -6px rgb(1 39 49/.5)}
+.mhinv .letter::before{content:"";position:absolute;inset:0;background:linear-gradient(32deg,transparent 49%,rgb(1 39 49/.18) 50%,transparent 51%),linear-gradient(-32deg,transparent 49%,rgb(1 39 49/.18) 50%,transparent 51%);background-size:100% 120%;background-position:0 100%}
+.mhinv .letter i{position:absolute;left:50%;top:44%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--apricot)}
+.mhinv .s9.st2 .letter{animation:mhinv-drop 1s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes mhinv-drop{0%{opacity:1;transform:translate(108px,240px) rotate(-14deg) scale(.55)}45%{transform:translate(126px,300px) rotate(10deg) scale(.8)}100%{opacity:1;transform:translate(141px,350px) rotate(0deg) scale(1)}}
+.mhinv .s9.st3 .letter{opacity:0;transition:opacity .3s ease .15s;animation:none;transform:translate(141px,350px)}
+.mhinv .trigger.all{inset:0;z-index:6;border-radius:34px}
+.mhinv .s9 .hint{z-index:5;bottom:46px;color:#2c3f39}
+.mhinv .s9 .hint b{color:var(--sea)}
+.mhinv .c9{z-index:4;inset:40px 22px;color:var(--sea);border-radius:20px;background:#fbf6ea;
+  box-shadow:inset 0 0 0 6px #fbf6ea,inset 0 0 0 7px rgb(63 107 88/.55),0 24px 40px -22px rgb(1 39 49/.55);
+  clip-path:inset(310px 117px 230px 117px round 3px);opacity:0;transition:clip-path .9s cubic-bezier(.7,0,.2,1),opacity .2s ease}
+.mhinv .s9.st3 .c9{clip-path:inset(0 0 0 0 round 20px);opacity:1}
+.mhinv .c9 .card-in{padding:34px 26px 24px}
+.mhinv .c9 .c-from,.mhinv .c9 .c-days b{color:#2f5a48}
+.mhinv .c9 .c-title,.mhinv .c9 .c-days li{color:var(--ink)}
+.mhinv .c9 .c-meta{color:var(--ink2)}
+.mhinv .c9 .c-days b{display:flex;align-items:center;gap:8px}
+.mhinv .c9 .c-days b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--apricot)}
+.mhinv .c9 .c-cta{background:var(--sea);color:#fbf6ea}
+.mhinv .c9 .c-made{color:var(--ink3)}
+.mhinv .c9 .wm{color:var(--sea);--wm-o:var(--apricot);--wm-eye:var(--sea)}
+/* 열리기 전 초대장은 눌리지 않게 — 화면 전체를 덮은 버튼(.trigger.all)이 눌려야 하니까 */
+.mhinv .stage:not(.reveal) .card{pointer-events:none}
+/* 화면 밖에 있는 무대의 반복 움직임은 멈춘다 */
+.mhinv .stage.off,.mhinv .stage.off *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+  .mhinv .bj,.mhinv .bjs,.mhinv .nori,.mhinv .ring,.mhinv .door,.mhinv .hint .tap,.mhinv .flake,.mhinv .lantern,.mhinv .lit,.mhinv .box,.mhinv .shine,.mhinv .bird img,.mhinv .bird .full,.mhinv .bird .empty{animation:none!important}
+  .mhinv .bird .wm,.mhinv .bird .wd{opacity:0}
+}
+/* 다시 닫을 때는 움직임 없이 바로 처음 모습으로 */
+.mhinv .stage.reset,.mhinv .stage.reset *,.mhinv .stage.reset *::before,.mhinv .stage.reset *::after{transition:none!important;animation:none!important}
+/* 움직임 줄이기: 펼치는 동작 없이 열린 화면 */
+.mhinv .stage.rm,.mhinv .stage.rm *,.mhinv .stage.rm *::before,.mhinv .stage.rm *::after{transition-duration:1ms!important;transition-delay:0ms!important;animation:none!important}

@@ -1,0 +1,109 @@
+/*
+  '초대장으로 보내기' 단추와 창. 단추는 옆의 '링크 복사'와 같은 크기 · 모양에 색만 채웠다.
+  색은 결과 화면 토큰(--m-ink 등, mohallae.module.css 의 .page)을 쓴다.
+*/
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding-inline: 26px;
+  border-radius: 9999px;
+  border: 1px solid #012731;
+  background: #012731;
+  color: #fbf6ea;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.open:hover { background: #0b3a47; }
+.open:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 3px; }
+@media (max-width: 479px) {
+  .open { width: 100%; height: 44px; }
+}
+
+.dialog {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 26px 22px 20px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--m-ink, #0e1428);
+  box-shadow: 0 24px 60px -20px rgb(14 20 40 / 0.45);
+  overflow-y: auto;
+}
+.dialog::backdrop { background: rgb(14 20 40 / 0.45); }
+
+.close { position: absolute; top: 10px; right: 12px; margin: 0; }
+.close button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--m-ink-3, #6b7080);
+  cursor: pointer;
+}
+.close button:hover { background: #f1f2f4; }
+
+.title { margin: 0 40px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.lead { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--m-ink-2, #4b5161); }
+
+.label { display: block; margin: 20px 0 8px; padding: 0; font-size: 13.5px; font-weight: 700; }
+
+/* 초대장 다섯 개 — 폰에서도 한 줄에 다 보이게 */
+.pickset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pick { position: relative; display: grid; align-content: start; gap: 6px; cursor: pointer; font-size: 11.5px; line-height: 1.3; font-weight: 600; text-align: center; color: var(--m-ink-2, #4b5161); word-break: keep-all; }
+.pick input { position: absolute; opacity: 0; pointer-events: none; }
+.pick img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 120 / 233;
+  border-radius: 10px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s, transform 0.15s;
+}
+.pick:hover img { transform: translateY(-2px); }
+.pick input:checked + img { outline-color: #c9784f; }
+.pick input:checked ~ span { color: var(--m-ink, #0e1428); }
+.pick input:focus-visible + img { outline-color: var(--m-ink, #0e1428); }
+
+.name {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d5d8df;
+  border-radius: 12px;
+  font-size: 16px; /* 16px 미만이면 아이폰이 입력할 때 화면을 확대한다 */
+  color: inherit;
+  background: #fff;
+}
+.name:focus { outline: 2px solid #012731; outline-offset: 1px; border-color: transparent; }
+.note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--m-ink-3, #6b7080); }
+
+.actions { display: flex; gap: 10px; margin-top: 22px; }
+.actions button {
+  flex: 1;
+  height: 46px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ghost { border: 1px solid var(--m-ink, #0e1428); background: #fff; color: var(--m-ink, #0e1428); }
+.send { border: 0; background: #012731; color: #fbf6ea; }
+.send:hover { background: #0b3a47; }
+.status { min-height: 1.4em; margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--m-ink-2, #4b5161); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .open, .pick img { transition: none; }
+}

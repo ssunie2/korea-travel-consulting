@@ -6,6 +6,7 @@ import styles from "../plan.module.css";
 import { draftCopy } from "../copy";
 import { nav, planHref, type Lang } from "../../../content";
 import CopyLink from "./CopyLink";
+import ShareInvite from "./invite/ShareInvite";
 import Facts from "./Facts";
 
 /**
@@ -19,11 +20,14 @@ export default function ClosingBand({
   trip,
   lang,
   isSample = false,
+  isGuest = false,
 }: {
   planId: string;
   trip: FreeItinerary;
   lang: Lang;
   isSample?: boolean;
+  /** 초대장 링크로 들어온 받는 사람 — 샘플과 같이 '무료 초안 받기'만 보여 준다 */
+  isGuest?: boolean;
 }) {
   const facts = [
     { label: draftCopy.stay[lang], value: trip.picks.stay },
@@ -38,7 +42,7 @@ export default function ClosingBand({
 
         <div className={styles.actions}>
           <p className={styles.oneTip}>{draftCopy.oneTip[lang]}</p>
-          {isSample ? (
+          {isSample || isGuest ? (
             // 샘플은 남의 여행이다: 이 초안으로 신청하지 않고, 내 여행으로 무료 초안을 받으러 간다 (랜딩과 같은 글)
             <div className={styles.buttons}>
               <Link href={planHref(lang)} className={`${base.pillDark} ${styles.cta}`}>
@@ -59,6 +63,8 @@ export default function ClosingBand({
                 // 신청을 닫아 둔 동안 (lib/orders.ts, #89). 옛 결과 화면과 같은 글을 누를 수 없는 글로만 둔다
                 <p className={styles.oneTip}>{draftCopy.fullPlanClosed[lang]}</p>
               )}
+              {/* 친구에게 초대장으로 보내기 (써니 2026-11-24) — 링크 복사 옆에 */}
+              <ShareInvite planId={planId} lang={lang} tripTitle={trip.tripTitle} />
               <CopyLink lang={lang} />
             </div>
           )}
