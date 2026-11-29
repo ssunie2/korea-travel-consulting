@@ -365,7 +365,10 @@ function FieldRow({ field, answers, lang, dispatch, onPick }: {
               <button type="button" className={`${s.choice} ${on ? s.on : ""}`} aria-pressed={on} onClick={() => onPick(field.key, o.id)}>
                 <span className={s.choiceText}>
                   <span className={s.choiceTitle}>{t(o.title)}</span>
-                  {o.description && t(o.description) && <span className={s.choiceDesc}>{t(o.description)}</span>}
+                  {/* 카드끼리 높이를 맞춘다 — 설명이 없는 카드(원화를 고른 예산)도 설명 한 줄 자리를 비워 둔다 (써니 2026-11-29) */}
+                  {o.description && t(o.description)
+                    ? <span className={s.choiceDesc}>{t(o.description)}</span>
+                    : cards && <span className={s.choiceDesc} aria-hidden="true">{"\u00a0"}</span>}
                 </span>
                 <Check />
               </button>
