@@ -1,9 +1,9 @@
 // 실행: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SEOUL_AREAS, seoulSection, weekdays } from './seoul-picks.ts'
+import { SEOUL_AREAS, closedClashes, closedLines, pickedAreas, seoulSection, weekdays } from './seoul-picks.ts'
 import { buildFreeDraftPrompt } from './prompt.ts'
-import type { PlanInput } from './types.ts'
+import type { FreeItinerary, PlanInput } from './types.ts'
 
 const seoul: PlanInput = {
   destinations: ['Seoul'],
@@ -68,4 +68,65 @@ test('요일은 코드가 센다 — 2026-12-01 은 화요일', () => {
 
 test('동네마다 하루 3곳을 뽑을 만큼 이어 가는 곳이 있다', () => {
   for (const a of SEOUL_AREAS) assert.ok(a.flow.length >= 3, `${a.name} 의 flow 가 3곳보다 적다`)
+})
+
+/**
+ * 쉬는 날 — 써니가 2026-11-29 만든 초안(12월 14일 월요일 출발, 4일)이 **화요일에 경복궁**을 넣었다.
+ * 요일 목록만으로는 안 지켜져서 날마다 닫는 곳을 적고, 만든 뒤에도 코드로 본다.
+ */
+test('이 여행에서 닫는 날을 날마다 적는다 — 12월 14일(월) 출발 4일', () => {
+  const lines = closedLines({ startDate: '2026-12-14', durationDays: 4 })
+  assert.match(lines, /Day 1 \(Mon\): Changdeokgung Palace and Changgyeonggung Palace are CLOSED/)
+  assert.match(lines, /Day 2 \(Tue\): Gyeongbokgung Palace is CLOSED\. Do not put it on Day 2\./)
+  assert.doesNotMatch(lines, /Day 3/)
+  // 지시문에도 들어간다
+  assert.match(seoulSection({ ...seoul, startDate: '2026-12-14', durationDays: 4 }), /Closed on this trip/)
+  // 닫는 날이 없는 여행이면 줄이 없다 (수·목·금)
+  assert.equal(closedLines({ startDate: '2026-12-16', durationDays: 3 }), '')
+})
+
+test('만든 초안에서 쉬는 날의 궁궐을 찾는다 (네 언어 이름)', () => {
+  const day = (dayNumber: number, ...names: string[]) => ({ dayNumber, theme: '', activities: names.map((name) => ({ time: '', name, note: '' })) })
+  const draft = { days: [day(1, '남대문 시장', '명동 거리', 'N서울타워'), day(2, '경복궁', '북촌 한옥마을', '인사동')] } as unknown as FreeItinerary
+  const input = { startDate: '2026-12-14', destinations: ['Seoul'] }
+  assert.deepEqual(closedClashes(draft, input), [{ dayNumber: 2, place: 'Gyeongbokgung Palace', weekday: 'Tue' }])
+
+  const en = { days: [day(1, 'Changdeokgung Palace')] } as unknown as FreeItinerary
+  assert.equal(closedClashes(en, input)[0].place, 'Changdeokgung Palace')
+  const ja = { days: [day(2, '景福宮')] } as unknown as FreeItinerary
+  assert.equal(closedClashes(ja, input).length, 1)
+
+  // 여는 날이면 괜찮다 — 경복궁 수요일
+  const ok = { days: [day(3, '경복궁')] } as unknown as FreeItinerary
+  assert.deepEqual(closedClashes(ok, input), [])
+  // 서울이 아니면 보지 않는다
+  assert.deepEqual(closedClashes(draft, { ...input, destinations: ['Busan'] }), [])
+})
+
+/**
+ * 고른 동네가 날보다 적으면 **남는 날은 고른 동네 근처로만** (써니 2026-11-29 결정).
+ * 그 전에는 많이 가는 순으로 채워서, 고르지 않은 성수·용산이 초안에 들어갔다.
+ */
+test('고른 동네가 있으면 남는 날은 그 근처로만 채운다', () => {
+  const s = seoulSection({ ...seoul, durationDays: 4, visitedBefore: 'First time',
+    styles: ['Plan: rough outline, key spots only', 'Areas: Gwanghwamun/Gyeongbokgung, Myeongdong/Namsan'] })
+  assert.match(s, /They picked these areas: Gwanghwamun\/Gyeongbokgung, Myeongdong\/Namsan/)
+  // 광화문(2번)·명동(1번) 근처: 용산(5)·동대문(7) — 많이 가는 순
+  assert.match(s, /in this order: 5\. Yongsan[^;]*; 7\. Dongdaemun/)
+  assert.doesNotMatch(s, /in this order:[^\n]*Seongsu/, '고르지 않은 성수가 근처 목록에 있다')
+  assert.match(s, /Never add an area that is not in their picks or this nearby list/)
+  // 고른 게 있으면 '1·2번 꼭'을 강제하지 않는다 — 손님이 고른 것을 밀어낼 수 있다
+  assert.doesNotMatch(s, /must both appear/)
+  assert.doesNotMatch(s, /fill whatever they left open/)
+})
+
+test('다시 오는 손님은 근처라도 명동·경복궁 쪽을 뒤로 미룬다', () => {
+  const s = seoulSection({ ...seoul, visitedBefore: 'Been before', styles: ['Areas: Dongdaemun/DDP'] })
+  assert.match(s, /in this order: 6\. Seongsu[^;]*; 1\. Myeongdong[^;]*; 2\. Gyeongbokgung/)
+})
+
+test("'잘 모르겠어요'면 고른 동네가 없는 것으로 본다", () => {
+  assert.deepEqual(pickedAreas(['Areas: please suggest']), [])
+  assert.deepEqual(pickedAreas(['Areas: Bukchon, Hongdae', 'Areas: Seongsu']), ['Bukchon', 'Hongdae', 'Seongsu'])
+  assert.match(seoulSection({ ...seoul, styles: ['Areas: please suggest'] }), /areas 1 and 2 must both appear/)
 })

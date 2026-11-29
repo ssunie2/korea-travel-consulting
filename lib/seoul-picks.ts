@@ -1,4 +1,4 @@
-import type { PlanInput } from './types'
+import type { FreeItinerary, PlanInput } from './types'
 
 /**
  * 서울에 오는 외국인이 **실제로 많이 가는 곳**과 **같이 이어 가는 곳** — 무료 초안이 이것부터 채운다 (써니 2026-11-29).
@@ -111,11 +111,14 @@ export function seoulSection(input: PlanInput): string {
   // 처음인지 다시 오는지는 **코드가 갈라서** 한 줄만 준다. 두 규칙을 다 주고 AI 에게 고르라 하면 섞어 쓴다.
   // 값은 질문 흐름의 VISITS ("First time" / "Been before"). 답이 없거나 옛 값이면 처음 오는 손님으로 본다.
   const repeat = /before|again/i.test(input.visitedBefore ?? '')
-  const who = repeat
-    ? `- They have been to Seoul before: leave out areas 1 and 2 unless they asked for them.
+  const picked = pickedAreas(input.styles)
+  const who = picked.length
+    ? pickedRule(picked, repeat)
+    : repeat
+      ? `- They have been to Seoul before: leave out areas 1 and 2 unless they asked for them.
   Build from the rising places first, then the other areas.`
-    : `- They are new to Seoul${input.visitedBefore ? '' : ' (or did not say)'}: ${input.durationDays >= 2
-      ? 'areas 1 and 2 must both appear.' : 'build the day from area 1 or 2, whichever fits their styles.'}
+      : `- They are new to Seoul${input.visitedBefore ? '' : ' (or did not say)'}: ${input.durationDays >= 2
+        ? 'areas 1 and 2 must both appear.' : 'build the day from area 1 or 2, whichever fits their styles.'}
   Then go down the list, skipping any area that clashes with their styles.`
 
   return `## Seoul: start from where visitors actually go
@@ -131,16 +134,16 @@ ${areas}
 Rising places (foreign visits growing fastest): ${SEOUL_RISING.join(', ')}.
 
 Weekdays of this trip: ${weekdays(input.startDate, input.durationDays)}.
-
+${closedLines(input)}
 How to use this:
 - What THEY told us always wins: "Top priority", "Must visit", "Areas", "Into", and AVOID.
-  Use this list to fill whatever they left open, in the order above.
+  ${picked.length ? 'Use the list for the stops and their order inside each area.' : 'Use this list to fill whatever they left open, in the order above.'}
 ${who}
 - One area per day — two only if they touch. Take the day's 3 stops from that area's Flow, in that
   order or reversed, so every "travel" is a walk or a short ride. Never cross the Han River and back in one day.
 - Put each stop at the time in its Timing line. Never put a palace on its closed weekday (see the list above).
-- If they want to avoid crowds, keep areas 1 and 2 for a first-timer but use the quiet hours
-  (palaces at opening), or swap in a rising place.
+- If they want to avoid crowds, ${picked.length ? 'keep their areas but use the quiet hours (palaces at opening).' : `keep areas 1 and 2 for a first-timer but use the quiet hours
+  (palaces at opening), or swap in a rising place.`}
 - These numbers are for you. Never quote them, and never describe a place by its data —
   no "popular with foreigners", "most-visited", "fastest-rising", "trending now" in the plan,
   the summary or the title. The route itself should show it.
@@ -161,4 +164,109 @@ export function weekdays(startDate: string, days: number): string {
     d.setUTCDate(d.getUTCDate() + i)
     return `Day ${i + 1} ${names[d.getUTCDay()]}`
   }).join(', ')
+}
+
+/**
+ * 쉬는 날 — 흐름(flow)에 들어 있는 궁궐만. 이름은 초안이 쓰는 네 언어로 다 적는다 (한국어·영어·일본어·중국어).
+ * 2026-11-29 써니 초안: 요일 목록만 줬더니 **화요일에 경복궁**을 넣었다. 그래서 날마다 "이 날은 여기 닫음"을 따로 적고,
+ * 만든 뒤에도 코드로 한 번 더 본다 (closedClashes).
+ */
+const CLOSED: { place: string; names: RegExp; weekday: number }[] = [
+  { place: 'Gyeongbokgung Palace', names: /경복궁|gyeongbokgung|景福[宮宫]/i, weekday: 2 },
+  { place: 'Changdeokgung Palace', names: /창덕궁|changdeokgung|昌德[宮宫]/i, weekday: 1 },
+  { place: 'Changgyeonggung Palace', names: /창경궁|changgyeonggung|昌[慶庆][宮宫]/i, weekday: 1 },
+]
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** 며칠째가 무슨 요일인지 (0 = 일요일). 날짜가 이상하면 null */
+function weekdayOf(startDate: string, dayNumber: number): number | null {
+  const d = new Date(`${startDate}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return null
+  d.setUTCDate(d.getUTCDate() + dayNumber - 1)
+  return d.getUTCDay()
+}
+
+/** 이 여행에서 닫는 날만 한 줄씩 — "Day 2 (Tue): Gyeongbokgung Palace is CLOSED." 없으면 빈 글자 */
+export function closedLines(input: Pick<PlanInput, 'startDate' | 'durationDays'>): string {
+  const lines: string[] = []
+  for (let day = 1; day <= input.durationDays; day++) {
+    const wd = weekdayOf(input.startDate, day)
+    if (wd === null) continue
+    const shut = CLOSED.filter((c) => c.weekday === wd).map((c) => c.place)
+    if (shut.length) lines.push(`- Day ${day} (${DAY_NAMES[wd]}): ${shut.join(' and ')} ${shut.length > 1 ? 'are' : 'is'} CLOSED. Do not put ${shut.length > 1 ? 'them' : 'it'} on Day ${day}.`)
+  }
+  return lines.length ? `Closed on this trip — follow exactly:\n${lines.join('\n')}\n` : ''
+}
+
+/**
+ * 만든 초안에서 쉬는 날에 들어간 궁궐을 찾는다. 서울 여행이 아니면 늘 빈 목록.
+ * route.ts 가 하나라도 있으면 한 번 다시 만든다 — 손님이 닫힌 문 앞에 서게 할 수는 없다.
+ */
+export function closedClashes(itinerary: Pick<FreeItinerary, 'days'>, input: Pick<PlanInput, 'startDate' | 'destinations'>) {
+  if (!goesToSeoul(input)) return []
+  const out: { dayNumber: number; place: string; weekday: string }[] = []
+  for (const day of itinerary.days ?? []) {
+    const wd = weekdayOf(input.startDate, day.dayNumber)
+    if (wd === null) continue
+    for (const c of CLOSED) {
+      if (c.weekday === wd && day.activities?.some((a) => c.names.test(a.name))) {
+        out.push({ dayNumber: day.dayNumber, place: c.place, weekday: DAY_NAMES[wd] })
+      }
+    }
+  }
+  return out
+}
+
+/** 다시 만들 때 지시문 끝에 붙이는 말 */
+export function clashNote(clashes: ReturnType<typeof closedClashes>): string {
+  return `\n\nIMPORTANT — your last draft broke the closed days: ${clashes
+    .map((c) => `${c.place} on Day ${c.dayNumber} (${c.weekday}), when it is closed`)
+    .join('; ')}. Move each to a day it is open. Keep everything else as good as before.`
+}
+
+/**
+ * 손님이 고른 동네 → 그 동네가 덮는 SEOUL_AREAS 번호(1부터)와 **붙어 있는** 번호.
+ *
+ * 써니 2026-11-29: 4일 여행에 동네를 몇 곳만 골랐더니 남는 날에 고르지 않은 성수·용산이 들어갔다.
+ * → **남는 날은 고른 동네 근처로만 채운다** (써니가 고름). 근처 중에서는 많이 가는 순.
+ * 왼쪽은 질문 흐름(app/mohallae/plan/flow.ts AREAS)의 value 앞부분이다 — 줄이 길면 "Bukchon" 처럼 앞 단어만 온다.
+ */
+const NEAR: { match: RegExp; covers: number[]; near: number[] }[] = [
+  { match: /^gwanghwamun/i, covers: [2], near: [1, 7] },
+  { match: /^bukchon/i, covers: [2], near: [1, 7] },
+  { match: /^myeongdong/i, covers: [1], near: [2, 5, 7] },
+  { match: /^dongdaemun/i, covers: [7], near: [1, 2, 6] },
+  { match: /^euljiro/i, covers: [7], near: [1, 2, 6] },
+  { match: /^hongdae/i, covers: [3], near: [1, 8] },
+  { match: /^seongsu/i, covers: [6], near: [4, 7] },
+  { match: /^itaewon/i, covers: [5], near: [1, 8] },
+  { match: /^yongsan/i, covers: [5], near: [1, 8] },
+  { match: /^yeouido/i, covers: [8], near: [3, 5] },
+  { match: /^gangnam/i, covers: [], near: [4, 5, 6] },
+  { match: /^jamsil/i, covers: [4], near: [6] },
+]
+
+/** styles 의 "Areas: …" 줄에서 고른 동네만. '잘 모르겠어요'("please suggest")면 빈 목록 */
+export function pickedAreas(styles: string[]): string[] {
+  const lines = styles.filter((l) => /^areas:/i.test(l.trim()))
+  if (lines.some((l) => /please suggest/i.test(l))) return []
+  return lines.flatMap((l) => l.replace(/^areas:\s*/i, '').split(',')).map((a) => a.trim()).filter(Boolean)
+}
+
+/** 고른 동네가 있을 때의 규칙 줄 — 고른 곳 먼저, 남는 날은 근처만 */
+function pickedRule(picked: string[], repeat: boolean): string {
+  const hits = picked.map((p) => NEAR.find((n) => n.match.test(p)))
+  const covered = new Set(hits.flatMap((h) => h?.covers ?? []))
+  let near = [...new Set(hits.flatMap((h) => h?.near ?? []))].filter((n) => !covered.has(n)).sort((a, b) => a - b)
+  // 다시 오는 손님에게는 근처라도 1·2번(명동·경복궁 쪽)을 뒤로 — 고른 게 아니면
+  if (repeat) near = [...near.filter((n) => n > 2), ...near.filter((n) => n <= 2)]
+  const nearLine = near.length
+    ? `fill them ONLY from these nearby areas, in this order: ${near.map((n) => `${n}. ${SEOUL_AREAS[n - 1].name}`).join('; ')}.`
+    : 'spend them in the areas they picked, with different stops.'
+  return `- They picked these areas: ${picked.join(', ')}. Give each picked area its own day first
+  (combine two picked areas in one day only if there are more picks than days and they touch).
+- If days are left over, ${nearLine}
+  If you still have days left, spend them in the areas they picked, with different stops.
+- Never add an area that is not in their picks or this nearby list — they will notice.
+  Only a place they named under "Must visit" or "Top priority" may sit outside it.`
 }
