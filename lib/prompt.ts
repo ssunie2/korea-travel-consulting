@@ -183,23 +183,44 @@ ${BOUNDARY}
 
 Write everything in ${languageName(input.language)} — including "travel" and "totalEstimate".
 The English examples in this prompt only show the shape. Never copy their English words.${input.language === 'ko' ? `
-  (Korean: "지하철로 약 25분", "도보 10분", ${input.budgetCurrency === 'KRW'
-    ? (input.travelers > 1 ? '"1인 450,000원 · 2명 900,000원"' : '"1인 약 450,000원"')
-    : (input.travelers > 1 ? `"1인 320 ${input.budgetCurrency} · 2명 640 ${input.budgetCurrency}"` : `"1인 약 320 ${input.budgetCurrency}"`)})` : ''}
+  (Korean: "지하철로 약 25분", "도보 10분", "${estimateExample(input)}")` : ''}
 Tone: warm, specific, confident. Never salesy.
 Never put the words "teaser", "draft", "sample" or "free" in the title or summary — the reader sees a trip, not our internal labels.
 
 Field notes:
 - summary: 2-3 sentences on how this trip will feel
-- theme: max 6 words
+- theme: a short, COMPLETE phrase — up to 6 words in English, about 15 characters in Korean,
+  Japanese or Chinese. Never cut a word off to fit; pick a shorter phrase instead.
 - note: one line per activity
 - sampleTip.highlight: the must-do, max 12 words
 - sampleTip.pitfall: a specific mistake first-timers make here
 - sampleTip.insiderSecret: something only a local would know
 - totalEstimate: ${input.travelers > 1
-    ? `one line, per person first then the group total
-  (e.g. "450,000 KRW per person · 900,000 KRW for 2")`
-    : `one line, per person only (e.g. "about 320 USD per person")`}`
+    ? 'one line, per person first then the group total'
+    : 'one line, per person only'}, written in ${languageName(input.language)}
+  (e.g. "${estimateExample(input)}")`
+}
+
+/**
+ * 예상 총액의 모양 예시를 **초안 언어로.** 예시가 영어면 AI 가 한국어 초안에도 "per person · for 2" 를
+ * 그대로 옮겨 적었다 (써니 2026-11-30, "30,000 JPY per person · 60,000 JPY for 2").
+ * 화면에서도 lib/slips.ts fixEstimate 가 한 번 더 고친다.
+ */
+export function estimateExample(input: Pick<PlanInput, 'language' | 'travelers' | 'budgetCurrency'>): string {
+  const cur = input.budgetCurrency
+  const n = input.travelers
+  const group = n > 1
+  const each = cur === 'KRW' ? '450,000' : '320'
+  const total = cur === 'KRW' ? (450_000 * n).toLocaleString('en-US') : (320 * n).toLocaleString('en-US')
+  switch (input.language) {
+    case 'ko': {
+      const won = (a: string) => (cur === 'KRW' ? `${a}원` : `${a} ${cur}`)
+      return group ? `1인 ${won(each)} · ${n}명 ${won(total)}` : `1인 약 ${won(each)}`
+    }
+    case 'ja': return group ? `1人あたり ${each} ${cur} · ${n}人で ${total} ${cur}` : `1人あたり 約${each} ${cur}`
+    case 'zh': return group ? `每人 ${each} ${cur} · ${n}人共 ${total} ${cur}` : `每人约 ${each} ${cur}`
+    default: return group ? `${each} ${cur} per person · ${total} ${cur} for ${n}` : `about ${each} ${cur} per person`
+  }
 }
 
 const place = {

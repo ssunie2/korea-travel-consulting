@@ -1,7 +1,7 @@
 // 실행: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildFreeDraftPrompt, buildFullPlanPrompt, fullItinerarySchema } from './prompt.ts'
+import { buildFreeDraftPrompt, buildFullPlanPrompt, estimateExample, fullItinerarySchema } from './prompt.ts'
 import type { FreeItinerary, PlanInput } from './types.ts'
 
 const input: PlanInput = {
@@ -57,4 +57,22 @@ test('유료 형식이 날 수를 여행 길이로 못 박는다', () => {
   const days = fullItinerarySchema(4).properties.days
   assert.equal(days.minItems, 4)
   assert.equal(days.maxItems, 4)
+})
+
+/**
+ * 예상 총액 예시가 초안 언어로 나가는지 (써니 2026-11-30: 한국어 초안에 "30,000 JPY per person · 60,000 JPY for 2").
+ * 예시가 영어면 AI 가 그 말을 그대로 옮겨 적는다.
+ */
+test('예상 총액 예시가 초안 언어로 나간다', () => {
+  const ko = buildFreeDraftPrompt({ ...input, language: 'ko', budgetCurrency: 'JPY' })
+  assert.match(ko, /e\.g\. "1인 320 JPY · 2명 640 JPY"/)
+  assert.doesNotMatch(ko, /per person ·/, '한국어 초안 지시문에 영어 총액 예시가 남아 있다')
+  assert.equal(estimateExample({ language: 'ko', travelers: 3, budgetCurrency: 'KRW' }), '1인 450,000원 · 3명 1,350,000원')
+  assert.equal(estimateExample({ language: 'ko', travelers: 1, budgetCurrency: 'USD' }), '1인 약 320 USD')
+  assert.equal(estimateExample({ language: 'ja', travelers: 2, budgetCurrency: 'JPY' }), '1人あたり 320 JPY · 2人で 640 JPY')
+  assert.equal(estimateExample({ language: 'en', travelers: 2, budgetCurrency: 'USD' }), '320 USD per person · 640 USD for 2')
+})
+
+test('하루 주제를 글자 수에 맞추려고 자르지 말라고 한다 (4일차 "…문화의 마무")', () => {
+  assert.match(buildFreeDraftPrompt(input), /Never cut a word off to fit/)
 })

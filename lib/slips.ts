@@ -32,3 +32,32 @@ export function fixSlips<T>(value: T): T {
   }
   return value
 }
+
+/**
+ * 예상 총액이 초안 언어가 아니라 **영어로** 나오는 실수를 바로잡는다 (써니 2026-11-30).
+ *
+ * 한국어 초안인데 "30,000 JPY per person · 60,000 JPY for 2" 가 나왔다. 지시문 끝의 '모양 예시'가 영어라서
+ * AI 가 그 말을 그대로 옮겨 적는다. 지시문 예시도 초안 언어로 바꿨지만(lib/prompt.ts), 이미 저장된 초안과
+ * 그래도 영어로 쓰는 경우를 위해 화면에 보이기 전에 코드로 한 번 더 고친다.
+ *
+ * 고치는 건 영어 꼴이 **통째로** 맞을 때뿐이다 — 꼴이 다르면 손대지 않는다 (틀리게 고치는 것보다 낫다).
+ */
+const AMOUNT = String.raw`[¥$€₩]?\s?[\d][\d,.]*(?:\s?(?:KRW|USD|EUR|JPY))?`
+const ESTIMATE = new RegExp(
+  String.raw`^\s*(about|approx\.?|approximately|around|roughly)?\s*(${AMOUNT})\s+per\s+person` +
+  String.raw`(?:\s*[·•|,/–-]\s*(?:about|approx\.?|around)?\s*(${AMOUNT})\s+(?:in\s+total\s+)?for\s+(\d+)(?:\s+(?:people|persons|travell?ers))?(?:\s+in\s+total)?)?\s*\.?\s*$`,
+  'i',
+)
+
+export function fixEstimate(text: string, language: string | null | undefined): string {
+  if (!language || language === 'en') return text
+  const m = ESTIMATE.exec(text)
+  if (!m) return text
+  const [, about, each, group, n] = m
+  // 원화는 한국어에서 '원'으로 ("450,000 KRW" → "450,000원")
+  const won = (a: string) => (language === 'ko' ? a.replace(/^\s*([\d,.]+)\s?KRW$/i, '$1원') : a).trim()
+  if (language === 'ko') return group ? `1인 ${won(each)} · ${n}명 ${won(group)}` : `1인 ${about ? '약 ' : ''}${won(each)}`
+  if (language === 'ja') return group ? `1人あたり ${each.trim()} · ${n}人で ${group.trim()}` : `1人あたり ${about ? '約' : ''}${each.trim()}`
+  if (language === 'zh') return group ? `每人 ${each.trim()} · ${n}人共 ${group.trim()}` : `每人${about ? '约' : ''} ${each.trim()}`
+  return text
+}
