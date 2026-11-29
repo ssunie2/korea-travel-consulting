@@ -45,7 +45,7 @@ export const SEOUL_AREAS: Area[] = [
     name: 'Gyeongbokgung · Bukchon · Changdeokgung',
     why: 'Jongno-gu is second (about 12%); Gyeongbokgung is the best-rated sight among foreign visitors',
     flow: ['Gyeongbokgung Palace', 'Bukchon Hanok Village', 'Changdeokgung or Changgyeonggung Palace', 'Ikseon-dong or Insadong'],
-    timing: 'palaces in the morning; Bukchon\'s main lanes are open to visitors only 10:00–17:00; Gyeongbokgung is closed on Tuesdays, Changdeokgung on Mondays',
+    timing: 'palaces in the morning; Bukchon\'s main lanes are closed to visitors before 10:00 and after 17:00 (fines apply), so never suggest going earlier or later, not even in a tip; Gyeongbokgung is closed on Tuesdays, Changdeokgung on Mondays',
   },
   {
     name: 'Hongdae · Yeonnam · Mangwon',
@@ -141,8 +141,9 @@ ${who}
 - Put each stop at the time in its Timing line. Never put a palace on its closed weekday (see the list above).
 - If they want to avoid crowds, keep areas 1 and 2 for a first-timer but use the quiet hours
   (palaces at opening), or swap in a rising place.
-- These numbers are for you. Never quote them, and never write "popular with foreigners" or
-  "most-visited" in the plan — the route itself should show it.
+- These numbers are for you. Never quote them, and never describe a place by its data —
+  no "popular with foreigners", "most-visited", "fastest-rising", "trending now" in the plan,
+  the summary or the title. The route itself should show it.
 
 `
 }

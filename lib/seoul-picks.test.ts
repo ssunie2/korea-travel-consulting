@@ -27,8 +27,12 @@ test('서울 여행이면 무료 초안 지시문에 많이 가는 곳 목록이
   assert.match(p, /Flow: Namsan|Namsan cable car → N Seoul Tower/, '이어 가는 순서가 없다')
   // 손님이 고른 것이 먼저라는 줄 — 빠지면 데이터가 손님 답을 덮는다
   assert.match(p, /What THEY told us always wins/)
-  // 숫자를 손님 글에 옮겨 적지 말라는 줄
+  // 숫자·'뜨는 곳' 같은 데이터 말을 손님 글에 옮겨 적지 말라는 줄
+  // (시험 초안이 요약에 "최근 가장 빠르게 뜨는 서울"이라고 적었다 — 2026-11-29)
   assert.match(p, /Never quote them/)
+  assert.match(p, /fastest-rising/)
+  // 북촌 레드존 10–17시 — 시험 초안의 팁이 "오전 10시 이전에 가라"고 적었다
+  assert.match(p, /never suggest going earlier or later, not even in a tip/)
 })
 
 test('서울이 아니면 서울 목록을 넣지 않는다', () => {
