@@ -365,7 +365,7 @@ function FieldRow({ field, answers, lang, dispatch, onPick }: {
               <button type="button" className={`${s.choice} ${on ? s.on : ""}`} aria-pressed={on} onClick={() => onPick(field.key, o.id)}>
                 <span className={s.choiceText}>
                   <span className={s.choiceTitle}>{t(o.title)}</span>
-                  {o.description && <span className={s.choiceDesc}>{t(o.description)}</span>}
+                  {o.description && t(o.description) && <span className={s.choiceDesc}>{t(o.description)}</span>}
                 </span>
                 <Check />
               </button>
