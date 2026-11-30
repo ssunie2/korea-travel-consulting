@@ -1,6 +1,6 @@
 import { Type } from '@google/genai'
-import type { FreeItinerary, PlanInput } from './types'
 import { curatedSection } from './curated-places.ts'
+import type { FreeItinerary, PlanInput } from './types'
 
 /**
  * 결과의 모양을 API에게 강제한다. 글로 "이 형식으로 줘"라고 부탁만 하면
