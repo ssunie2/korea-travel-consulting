@@ -15,7 +15,7 @@ import LocalTip from "./_components/LocalTip";
 import ClosingBand from "./_components/ClosingBand";
 import TipReveal from "./_components/TipReveal";
 import Facts from "./_components/Facts";
-import { fixSlips } from "@/lib/slips";
+import { fixEstimate, fixSlips } from "@/lib/slips";
 
 /**
  * 새 결과 화면 — 무료 초안 (이슈 #86, 승인 시안 result-comp-3 "날짜별 기둥").
@@ -33,6 +33,8 @@ type DraftRow = {
   duration_days: number;
   travelers: number;
   destinations: string[];
+  /** 초안을 쓴 언어 — 예상 총액이 영어로 나온 것을 이 언어로 고칠 때만 쓴다 */
+  language: string | null;
   itinerary: FreeItinerary | null;
 };
 
@@ -44,13 +46,15 @@ type DraftRow = {
 const getDraft = cache(async (id: string) => {
   const { data, error } = await supabaseServer()
     .from("plans")
-    .select("id, start_date, duration_days, travelers, destinations, itinerary")
+    .select("id, start_date, duration_days, travelers, destinations, language, itinerary")
     .eq("id", id)
     .maybeSingle();
   if (error || !data) return null;
   const row = data as DraftRow;
-  // 이미 저장된 초안에 남은 실수(한복 ↔ 한옥)도 화면에서는 바로잡아 보인다 — lib/slips.ts
-  return row.itinerary ? { ...row, itinerary: fixSlips(row.itinerary) } : row;
+  // 이미 저장된 초안에 남은 실수(한복 ↔ 한옥, 영어로 나온 예상 총액)도 화면에서는 바로잡아 보인다 — lib/slips.ts
+  if (!row.itinerary) return row;
+  const itinerary = fixSlips(row.itinerary);
+  return { ...row, itinerary: { ...itinerary, totalEstimate: fixEstimate(itinerary.totalEstimate, row.language) } };
 });
 
 export async function generateMetadata({ params }: PageProps<"/mohallae/plan/[id]">): Promise<Metadata> {
