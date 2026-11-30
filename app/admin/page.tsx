@@ -100,6 +100,21 @@ async function generateFullPlan(formData: FormData) {
   redirect(`/admin?failed=${planId}&why=${encodeURIComponent(problems.slice(0, 3).join(' · '))}`)
 }
 
+/**
+ * **시험용** — 손님 신청 없이 초안 번호만으로 유료 일정을 만든다 (써니 2026-12-01: 유료 일정을 한 번도 못 봤다).
+ * 유료 주문이 닫혀 있어(lib/orders.ts) 상담 신청 칸이 생기지 않으니, 위 목록에는 누를 버튼이 없다.
+ * 만드는 방식은 손님 신청 때와 똑같다(generateFullPlan) — 다 되면 결과 화면으로 바로 간다.
+ * 관리자 비밀번호 뒤에만 있다. 누를 때마다 AI 요금이 나간다.
+ */
+async function generateTestPlan(formData: FormData) {
+  'use server'
+  const planId = String(formData.get('planId') ?? '').trim()
+  if (!/^[0-9a-f-]{36}$/i.test(planId)) redirect(`/admin?failed=test&why=${encodeURIComponent('초안 번호 모양이 아닙니다')}`)
+  await generateFullPlan(formData)
+  // 검사에 걸리면 generateFullPlan 이 /admin?failed= 로 보낸다. 여기까지 왔으면 저장됐다
+  redirect(`/plan/${planId}/full`)
+}
+
 function when(iso: string) {
   return new Date(iso).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })
 }
@@ -127,10 +142,26 @@ export default async function AdminPage({
   // 어떤 초안이 이미 유료 일정까지 만들어졌는지. 버튼을 두 번 눌러 요금이 두 번 나가는 걸 막는다.
   const { data: ready } = await db.from('plans').select('id').not('full_itinerary', 'is', null)
   const fullPlanReady = new Set((ready ?? []).map((p) => p.id))
+  // 시험용 칸에서 만들다 실패한 경우 — 신청 목록에 없는 초안이면 시험용 칸 아래에 이유를 띄운다
+  const testFailed = failedPlan !== null && !consultations.data?.some((c) => c.plan_id === failedPlan)
 
   return (
     <main className="mx-auto max-w-5xl p-6 font-sans">
       <h1 className="text-2xl font-bold">관리자</h1>
+
+      <section className="mt-6 rounded border border-dashed border-gray-400 p-4">
+        <h2 className="text-lg font-semibold">시험용 유료 일정 만들기</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          손님 신청 없이 초안 번호로 바로 만든다 — 초안 주소 맨 끝의 긴 번호. 누를 때마다 AI 요금이 나가고, 1~3분 걸린다.
+        </p>
+        {testFailed && <p className="mt-2 text-sm text-red-600">못 만들었다: {failedWhy}</p>}
+        <form action={generateTestPlan} className="mt-3 flex flex-wrap gap-2">
+          <input name="planId" required placeholder="예: 59fb0ccf-8acd-412e-85d3-5f6f6348cc99" className="min-w-0 flex-1 rounded border border-gray-400 px-2 py-1 text-sm" />
+          <button type="submit" className="rounded border border-gray-400 px-3 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">
+            만들기
+          </button>
+        </form>
+      </section>
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">
