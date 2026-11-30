@@ -1,5 +1,6 @@
 import { Type } from '@google/genai'
 import type { FreeItinerary, PlanInput } from './types'
+import { curatedSection } from './curated-places.ts'
 
 /**
  * 결과의 모양을 API에게 강제한다. 글로 "이 형식으로 줘"라고 부탁만 하면
@@ -381,7 +382,7 @@ Trip:
 - Styles: ${input.styles.length ? input.styles.join(', ') : 'no preference'}
 ${shape(input)}${input.dietary?.length ? `- MUST WORK AROUND: ${input.dietary.join(', ')}\n  Every food recommendation must respect this. Do not suggest anything they cannot eat or reach.` : ''}
 
-${draft ? draftSection(draft, input.durationDays) : ''}## 1. Route — this is the main thing
+${draft ? draftSection(draft, input.durationDays) : ''}${curatedSection(input)}## 1. Route — this is the main thing
 
 - Write exactly ${input.durationDays} days, dayNumber 1 to ${input.durationDays}. Every day needs its own stops.
 - Group each day by AREA. A day should stay in one part of the city or region.
