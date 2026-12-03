@@ -5,6 +5,7 @@ import { generateJson } from '@/lib/ai'
 import { buildFullPlanPrompt, fullItinerarySchema } from '@/lib/prompt'
 import { checkFullPlan } from '@/lib/check-full-plan'
 import type { ConsultationStatus, FullItinerary, Plan } from '@/lib/types'
+import { PendingButton } from './PendingButton'
 
 // 유료 일정 생성에 시간이 걸린다. 무료(12.7초)보다 내용이 많아 더 걸린다.
 export const maxDuration = 300
@@ -157,9 +158,7 @@ export default async function AdminPage({
         {testFailed && <p className="mt-2 text-sm text-red-600">못 만들었다: {failedWhy}</p>}
         <form action={generateTestPlan} className="mt-3 flex flex-wrap gap-2">
           <input name="planId" required placeholder="예: 59fb0ccf-8acd-412e-85d3-5f6f6348cc99" className="min-w-0 flex-1 rounded border border-gray-400 px-2 py-1 text-sm" />
-          <button type="submit" className="rounded border border-gray-400 px-3 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">
-            만들기
-          </button>
+          <PendingButton label="만들기" pendingLabel="만드는 중… 1~3분, 창을 닫지 마세요" />
         </form>
       </section>
 
