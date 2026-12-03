@@ -109,9 +109,12 @@ async function generateFullPlan(formData: FormData) {
  */
 async function generateTestPlan(formData: FormData) {
   'use server'
-  const planId = String(formData.get('planId') ?? '').trim()
-  if (!/^[0-9a-f-]{36}$/i.test(planId)) redirect(`/admin?failed=test&why=${encodeURIComponent('초안 번호 모양이 아닙니다')}`)
-  await generateFullPlan(formData)
+  // 번호만 넣어도, 초안 주소를 통째로 붙여 넣어도 된다 — 안에서 번호만 꺼낸다
+  const planId = String(formData.get('planId') ?? '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0]
+  if (!planId) redirect(`/admin?failed=test&why=${encodeURIComponent('초안 번호를 찾지 못했습니다 — 초안 주소를 그대로 붙여 넣어 보세요')}`)
+  const form = new FormData()
+  form.set('planId', planId)
+  await generateFullPlan(form)
   // 검사에 걸리면 generateFullPlan 이 /admin?failed= 로 보낸다. 여기까지 왔으면 저장됐다
   redirect(`/plan/${planId}/full`)
 }
@@ -153,11 +156,13 @@ export default async function AdminPage({
       <section className="mt-6 rounded border border-dashed border-gray-400 p-4">
         <h2 className="text-lg font-semibold">시험용 유료 일정 만들기</h2>
         <p className="mt-1 text-sm text-gray-500">
-          손님 신청 없이 초안 번호로 바로 만든다 — 초안 주소 맨 끝의 긴 번호. 누를 때마다 AI 요금이 나가고, 1~3분 걸린다.
+          손님 신청 없이 초안으로 바로 만든다 — 초안 주소를 통째로 붙여 넣어도 된다. 누를 때마다 AI 요금이 나가고, 1~3분 걸린다.
+          칸이 비어 있으면 눌러도 넘어가지 않는다.
         </p>
         {testFailed && <p className="mt-2 text-sm text-red-600">못 만들었다: {failedWhy}</p>}
         <form action={generateTestPlan} className="mt-3 flex flex-wrap gap-2">
-          <input name="planId" required placeholder="예: 59fb0ccf-8acd-412e-85d3-5f6f6348cc99" className="min-w-0 flex-1 rounded border border-gray-400 px-2 py-1 text-sm" />
+          {/* 예시 번호를 흐린 글씨로 넣어 뒀더니 이미 채워진 줄 알고 눌렀다 (써니 2026-12-04) — 예시는 글로만 */}
+          <input name="planId" required placeholder="여기에 초안 번호나 초안 주소를 붙여 넣으세요" className="min-w-0 flex-1 rounded border border-gray-400 px-2 py-1 text-sm" />
           <PendingButton label="만들기" pendingLabel="만드는 중… 1~3분, 창을 닫지 마세요" />
         </form>
       </section>
