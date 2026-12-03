@@ -1,5 +1,5 @@
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, unstable_rethrow } from 'next/navigation'
 import { supabaseServer } from '@/lib/supabase-server'
 import { generateJson } from '@/lib/ai'
 import { buildFullPlanPrompt, fullItinerarySchema } from '@/lib/prompt'
@@ -84,9 +84,16 @@ async function generateFullPlan(formData: FormData) {
     draft
   )
 
+  // 이 화면의 함수는 300초에 끊긴다(maxDuration). 끊기면 '이 페이지를 불러오지 못했다'만 뜨고 이유가 안 남는다 —
+  // 그 전에 스스로 멈추고 이유를 띄운다 (2026-12-04 시험용 칸에서 겪음)
+  const deadline = Date.now() + 270_000
   let problems: string[] = []
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const full = await generateJson<FullItinerary>(prompt, fullItinerarySchema(dayCount))
+    if (attempt > 1 && deadline - Date.now() < 90_000) {
+      problems.push('시간이 모자라 다시 만들지 않았습니다')
+      break
+    }
+    const full = await generateJson<FullItinerary>(prompt, fullItinerarySchema(dayCount), { budgetMs: deadline - Date.now() })
     problems = checkFullPlan(full, dayCount, draft)
     if (problems.length === 0) {
       const { error: saveError } = await db.from('plans').update({ full_itinerary: full }).eq('id', planId)
@@ -114,7 +121,18 @@ async function generateTestPlan(formData: FormData) {
   if (!planId) redirect(`/admin?failed=test&why=${encodeURIComponent('초안 번호를 찾지 못했습니다 — 초안 주소를 그대로 붙여 넣어 보세요')}`)
   const form = new FormData()
   form.set('planId', planId)
-  await generateFullPlan(form)
+  try {
+    await generateFullPlan(form)
+  } catch (e) {
+    unstable_rethrow(e) // 검사에 걸렸을 때의 redirect 는 그대로 보낸다
+    // AI 가 시간 안에 못 끝냈거나 오류를 냈다 — 빈 오류 화면 대신 이유를 이 칸 아래에 띄운다
+    const err = e as { name?: string; status?: number; message?: string }
+    const why = err.name === 'TimeoutError' || err.name === 'AbortError'
+      ? 'AI 가 시간 안에 끝내지 못했습니다 — 한 번 더 눌러 보세요'
+      : `AI 오류 ${err.status ?? ''} ${String(err.message ?? e).slice(0, 120)}`
+    console.error('시험용 유료 일정 실패:', planId, e)
+    redirect(`/admin?failed=test&why=${encodeURIComponent(why)}`)
+  }
   // 검사에 걸리면 generateFullPlan 이 /admin?failed= 로 보낸다. 여기까지 왔으면 저장됐다
   redirect(`/plan/${planId}/full`)
 }
