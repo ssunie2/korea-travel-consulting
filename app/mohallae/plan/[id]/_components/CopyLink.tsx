@@ -15,7 +15,7 @@ import type { Lang } from "../../../content";
  * 버튼 줄(flex, 줄바꿈 허용) 안에 들어가고, 안내 줄은 폭을 다 차지해 버튼 아래 줄로 내려간다.
  * 공용 컴포넌트(components/CopyLinkButton)는 사이트 전체 언어만 따르고 예전 모양이라 새 화면용으로 따로 둔다.
  */
-export default function CopyLink({ lang }: { lang: Lang }) {
+export default function CopyLink({ lang, keep }: { lang: Lang; /** 안내 줄을 바꿔 쓸 때 (유료 전체 일정 화면) */ keep?: string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
 
   async function copy() {
@@ -37,7 +37,7 @@ export default function CopyLink({ lang }: { lang: Lang }) {
       </button>
       {/* 실패하면 안내 줄이 실패 안내로 바뀌고, 화면 낭독기도 읽는다 */}
       <p aria-live="polite" className={styles.keepLink}>
-        {state === "failed" ? draftCopy.copyFailed[lang] : draftCopy.keepLink[lang]}
+        {state === "failed" ? draftCopy.copyFailed[lang] : (keep ?? draftCopy.keepLink[lang])}
       </p>
       {/* 버튼 글자만 바뀌면 화면을 못 보는 손님은 복사됐는지 알 수 없다 */}
       <span aria-live="polite" className="sr-only">

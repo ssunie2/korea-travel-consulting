@@ -13,7 +13,7 @@ export function PendingButton({ label, pendingLabel }: { label: string; pendingL
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="rounded border border-gray-400 px-3 py-1 text-sm hover:bg-gray-100 disabled:cursor-wait disabled:opacity-60 dark:hover:bg-gray-800"
+      className="rounded-full bg-[var(--m-ink)] px-5 py-1.5 text-sm font-medium text-white hover:bg-[#262d45] disabled:cursor-wait disabled:opacity-60"
     >
       {pending ? pendingLabel : label}
     </button>

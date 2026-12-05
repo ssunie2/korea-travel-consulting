@@ -6,6 +6,8 @@ import { buildFullPlanPrompt, fullItinerarySchema } from '@/lib/prompt'
 import { checkFullPlan } from '@/lib/check-full-plan'
 import type { ConsultationStatus, FullItinerary, Plan } from '@/lib/types'
 import { PendingButton } from './PendingButton'
+import { Figtree } from 'next/font/google'
+import base from '../mohallae/mohallae.module.css'
 
 // 유료 일정 생성에 시간이 걸린다. 무료(12.7초)보다 내용이 많아 더 걸린다.
 export const maxDuration = 300
@@ -134,8 +136,19 @@ async function generateTestPlan(formData: FormData) {
     redirect(`/admin?failed=test&why=${encodeURIComponent(why)}`)
   }
   // 검사에 걸리면 generateFullPlan 이 /admin?failed= 로 보낸다. 여기까지 왔으면 저장됐다
-  redirect(`/plan/${planId}/full`)
+  redirect(`/mohallae/plan/${planId}/full`)
 }
+
+/**
+ * 색·글꼴만 새 디자인(/mohallae)처럼 — 흰 바탕, 남색 글자, Figtree (써니 2026-12-05 "관리자는 색·글꼴만").
+ * 구성은 그대로다. 색 이름(--m-ink …)은 mohallae.module.css 의 .page 에서 물려받는다.
+ * 예전엔 dark: 이름표가 있어서 기기가 다크 모드면 버튼이 검게 바뀌었다 — 흰 바탕 하나로만 그리므로 뺐다.
+ */
+const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' })
+const card = 'rounded-[16px] bg-white p-5 shadow-[var(--m-shadow)]'
+const pill = 'rounded-full border border-[var(--m-ink)] px-4 py-1.5 text-sm font-medium text-[var(--m-ink)] transition-colors hover:bg-[var(--m-ink)] hover:text-white'
+const muted = 'text-[var(--m-ink-3)]'
+const link = 'text-[var(--m-ink)] underline underline-offset-4 decoration-[color-mix(in_srgb,currentColor_40%,transparent)] hover:decoration-current'
 
 function when(iso: string) {
   return new Date(iso).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })
@@ -168,62 +181,63 @@ export default async function AdminPage({
   const testFailed = failedPlan !== null && !consultations.data?.some((c) => c.plan_id === failedPlan)
 
   return (
-    <main className="mx-auto max-w-5xl p-6 font-sans">
-      <h1 className="text-2xl font-bold">관리자</h1>
+    <div className={`${base.page} ${figtree.variable} flex-1`}>
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <h1 className="text-[32px] font-extrabold tracking-[-0.02em]">관리자</h1>
 
-      <section className="mt-6 rounded border border-dashed border-gray-400 p-4">
+      <section className="mt-8 rounded-[16px] border border-dashed border-[#d5d9e1] bg-[var(--m-band)] p-5">
         <h2 className="text-lg font-semibold">시험용 유료 일정 만들기</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className={`mt-1 text-sm ${muted}`}>
           손님 신청 없이 초안으로 바로 만든다 — 초안 주소를 통째로 붙여 넣어도 된다. 누를 때마다 AI 요금이 나가고, 1~3분 걸린다.
           칸이 비어 있으면 눌러도 넘어가지 않는다.
         </p>
-        {testFailed && <p className="mt-2 text-sm text-red-600">못 만들었다: {failedWhy}</p>}
+        {testFailed && <p className="mt-2 text-sm text-[var(--m-red)]">못 만들었다: {failedWhy}</p>}
         <form action={generateTestPlan} className="mt-3 flex flex-wrap gap-2">
           {/* 예시 번호를 흐린 글씨로 넣어 뒀더니 이미 채워진 줄 알고 눌렀다 (써니 2026-12-04) — 예시는 글로만 */}
-          <input name="planId" required placeholder="여기에 초안 번호나 초안 주소를 붙여 넣으세요" className="min-w-0 flex-1 rounded border border-gray-400 px-2 py-1 text-sm" />
+          <input name="planId" required placeholder="여기에 초안 번호나 초안 주소를 붙여 넣으세요" className="min-w-0 flex-1 rounded-full border border-[#d5d9e1] bg-white px-4 py-1.5 text-sm focus:border-[var(--m-ink)] focus:outline-none" />
           <PendingButton label="만들기" pendingLabel="만드는 중… 1~3분, 창을 닫지 마세요" />
         </form>
       </section>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">
-          상담 신청 <span className="text-gray-500">({consultations.data?.length ?? 0})</span>
+      <section className="mt-10">
+        <h2 className="text-lg font-bold">
+          상담 신청 <span className={muted}>({consultations.data?.length ?? 0})</span>
         </h2>
 
-        {consultations.error && <p className="mt-2 text-red-600">불러오지 못했습니다: {consultations.error.message}</p>}
+        {consultations.error && <p className="mt-2 text-[var(--m-red)]">불러오지 못했습니다: {consultations.error.message}</p>}
 
-        {consultations.data?.length === 0 && <p className="mt-2 text-gray-500">아직 신청이 없습니다.</p>}
+        {consultations.data?.length === 0 && <p className={`mt-2 ${muted}`}>아직 신청이 없습니다.</p>}
 
         <ul className="mt-3 space-y-3">
           {consultations.data?.map((c) => (
-            <li key={c.id} className="rounded border border-gray-300 p-4 dark:border-gray-700">
+            <li key={c.id} className={card}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <strong>{c.name}</strong>
-                <a href={`mailto:${c.email}`} className="text-blue-600 underline">
+                <a href={`mailto:${c.email}`} className={link}>
                   {c.email}
                 </a>
-                {c.messenger && <span className="text-gray-500">{c.messenger}</span>}
-                <span className="ml-auto text-sm text-gray-500">{when(c.created_at)}</span>
+                {c.messenger && <span className={muted}>{c.messenger}</span>}
+                <span className={`ml-auto text-sm ${muted}`}>{when(c.created_at)}</span>
               </div>
 
               {c.message && <p className="mt-2 whitespace-pre-wrap text-sm">{c.message}</p>}
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {c.plan_id && (
-                  <a href={`/plan/${c.plan_id}`} className="text-sm text-blue-600 underline">
+                  <a href={`/mohallae/plan/${c.plan_id}`} className={`text-sm ${link}`}>
                     이 손님이 본 초안
                   </a>
                 )}
 
                 {c.plan_id && (fullPlanReady.has(c.plan_id) ? (
-                  <a href={`/plan/${c.plan_id}/full`} className="text-sm font-semibold text-green-700 underline dark:text-green-500">
+                  <a href={`/mohallae/plan/${c.plan_id}/full`} className={`text-sm font-semibold ${link}`}>
                     전체 일정 보기 (손님에게 보낼 링크)
                   </a>
                 ) : (
                   <form action={generateFullPlan}>
                     <input type="hidden" name="planId" value={c.plan_id} />
                     {/* 결제를 확인한 뒤에 누른다. 누르면 AI 요금이 나간다 */}
-                    <button type="submit" className="rounded border border-gray-400 px-3 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <button type="submit" className={pill}>
                       전체 일정 만들기
                     </button>
                   </form>
@@ -243,7 +257,7 @@ export default async function AdminPage({
                     name="status"
                     defaultValue={c.status}
                     autoComplete="off"
-                    className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700 dark:bg-transparent"
+                    className="rounded-full border border-[#d5d9e1] bg-white px-3 py-1.5 text-sm"
                   >
                     {Object.entries(STATUS_LABEL).map(([value, label]) => (
                       <option key={value} value={value}>
@@ -251,14 +265,14 @@ export default async function AdminPage({
                       </option>
                     ))}
                   </select>
-                  <button type="submit" className="rounded bg-gray-900 px-3 py-1 text-sm text-white dark:bg-gray-100 dark:text-gray-900">
+                  <button type="submit" className="rounded-full bg-[var(--m-ink)] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#262d45]">
                     변경
                   </button>
                 </form>
               </div>
 
               {c.plan_id && c.plan_id === failedPlan && !fullPlanReady.has(c.plan_id) && (
-                <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
+                <p role="alert" className="mt-3 text-sm text-[var(--m-red)]">
                   전체 일정을 두 번 만들었지만 검사에 걸려 저장하지 않았습니다 — 손님에게 보낼 링크도 만들지 않았습니다.
                   <br />
                   이유: {failedWhy}. 버튼을 다시 눌러 보세요.
@@ -269,21 +283,21 @@ export default async function AdminPage({
         </ul>
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">
-          문의 <span className="text-gray-500">({inquiries.data?.length ?? 0})</span>
+      <section className="mt-12">
+        <h2 className="text-lg font-bold">
+          문의 <span className={muted}>({inquiries.data?.length ?? 0})</span>
         </h2>
 
-        {inquiries.data?.length === 0 && <p className="mt-2 text-gray-500">아직 문의가 없습니다.</p>}
+        {inquiries.data?.length === 0 && <p className={`mt-2 ${muted}`}>아직 문의가 없습니다.</p>}
 
         <ul className="mt-3 space-y-3">
           {inquiries.data?.map((q) => (
-            <li key={q.id} className="rounded border border-gray-300 p-4 dark:border-gray-700">
+            <li key={q.id} className={card}>
               <div className="flex items-center gap-3">
-                <a href={`mailto:${q.email}`} className="text-blue-600 underline">
+                <a href={`mailto:${q.email}`} className={link}>
                   {q.email}
                 </a>
-                <span className="ml-auto text-sm text-gray-500">{when(q.created_at)}</span>
+                <span className={`ml-auto text-sm ${muted}`}>{when(q.created_at)}</span>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-sm">{q.message}</p>
             </li>
@@ -291,5 +305,6 @@ export default async function AdminPage({
         </ul>
       </section>
     </main>
+    </div>
   )
 }

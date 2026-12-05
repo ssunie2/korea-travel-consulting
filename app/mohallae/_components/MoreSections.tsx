@@ -182,7 +182,7 @@ function Ask({ lang }: { lang: Lang }) {
         <b>{ask.question[lang]}</b>
         <p className={styles.l2}>
           <Link href={withLang("/mohallae/faq", lang)}>{ask.faq[lang]}</Link>
-          <Link href="/contact">{ask.contact[lang]}</Link>
+          <Link href={withLang("/mohallae/contact", lang)}>{ask.contact[lang]}</Link>
         </p>
       </div>
       <Link href={planHref(lang)} className={`${styles.btn} ${styles.btnAcc} ${styles.btnLg}`}>
@@ -204,13 +204,14 @@ export function LandingFooter({ lang }: { lang: Lang }) {
       <nav aria-label={lang === "ko" ? "꼬리말" : "Footer"}>
         <span>{footer.place[lang]}</span>
         <Link href={withLang("/mohallae/faq", lang)}>{footer.faq[lang]}</Link>
+        <Link href={withLang("/mohallae/terms", lang)}>{footer.terms[lang]}</Link>
         <Link href={withLang("/mohallae/privacy", lang)}>{footer.privacy[lang]}</Link>
       </nav>
     </footer>
   );
 }
 
-/** 자주 묻는 것 · 개인정보 처리방침 화면의 꼬리말 (그 화면들은 아직 이전 모양) */
+/** 자주 묻는 것 · 개인정보 처리방침 · 이용약관 · 문의 화면의 꼬리말 */
 export function Footer({ lang }: { lang: Lang }) {
   return (
     <footer className="border-t border-[var(--m-line)]">
@@ -224,6 +225,9 @@ export function Footer({ lang }: { lang: Lang }) {
           <span>{footer.place[lang]}</span>
           <Link href={withLang("/mohallae/faq", lang)} className={base.textLink}>
             {footer.faq[lang]}
+          </Link>
+          <Link href={withLang("/mohallae/terms", lang)} className={base.textLink}>
+            {footer.terms[lang]}
           </Link>
           <Link href={withLang("/mohallae/privacy", lang)} className={base.textLink}>
             {footer.privacy[lang]}

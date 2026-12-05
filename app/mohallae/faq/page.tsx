@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../mohallae.module.css";
-import { ask, langFrom, planHref, type Pair } from "../content";
+import { ask, langFrom, planHref, withLang, type Pair } from "../content";
 import SubHeader from "../_components/SubHeader";
 import { Footer } from "../_components/MoreSections";
 
@@ -116,7 +116,7 @@ export default async function FaqPage({ searchParams }: PageProps<"/mohallae/faq
         {/*
           문의 안내는 **목록 아래**에 둔다. 위에 두면 아직 읽지도 않은 사람에게 먼저 물어보라고 하는 셈이다.
           여덟 개를 다 훑고도 답이 없을 때 바로 눈에 들어오는 자리가 여기다.
-          모양은 랜딩의 '먼저 물어보고 싶으신가요?' 칸(MoreSections.tsx 의 Ask)과 같다. 문의 화면(/contact)은 아직 예전 것이다.
+          모양은 랜딩의 '먼저 물어보고 싶으신가요?' 칸(MoreSections.tsx 의 Ask)과 같다. 문의는 새 화면(/mohallae/contact)으로 간다.
         */}
         <section
           aria-label={MORE[lang]}
@@ -125,7 +125,7 @@ export default async function FaqPage({ searchParams }: PageProps<"/mohallae/faq
           <div>
             <p className="text-[20px] leading-snug font-bold tracking-[-0.01em]">{MORE[lang]}</p>
             <p className="mt-2 text-[15.5px] text-[var(--m-ink-2)]">
-              <Link href="/contact" className={styles.textLink}>
+              <Link href={withLang("/mohallae/contact", lang)} className={styles.textLink}>
                 {ask.contact[lang]}
               </Link>
             </p>
