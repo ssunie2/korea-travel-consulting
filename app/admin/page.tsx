@@ -1,10 +1,11 @@
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, unstable_rethrow } from 'next/navigation'
 import { supabaseServer } from '@/lib/supabase-server'
 import { generateJson } from '@/lib/ai'
 import { buildFullPlanPrompt, fullItinerarySchema } from '@/lib/prompt'
 import { checkFullPlan } from '@/lib/check-full-plan'
 import type { ConsultationStatus, FullItinerary, Plan } from '@/lib/types'
+import { PendingButton } from './PendingButton'
 
 // 유료 일정 생성에 시간이 걸린다. 무료(12.7초)보다 내용이 많아 더 걸린다.
 export const maxDuration = 300
@@ -83,9 +84,16 @@ async function generateFullPlan(formData: FormData) {
     draft
   )
 
+  // 이 화면의 함수는 300초에 끊긴다(maxDuration). 끊기면 '이 페이지를 불러오지 못했다'만 뜨고 이유가 안 남는다 —
+  // 그 전에 스스로 멈추고 이유를 띄운다 (2026-12-04 시험용 칸에서 겪음)
+  const deadline = Date.now() + 270_000
   let problems: string[] = []
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const full = await generateJson<FullItinerary>(prompt, fullItinerarySchema(dayCount))
+    if (attempt > 1 && deadline - Date.now() < 90_000) {
+      problems.push('시간이 모자라 다시 만들지 않았습니다')
+      break
+    }
+    const full = await generateJson<FullItinerary>(prompt, fullItinerarySchema(dayCount), { budgetMs: deadline - Date.now() })
     problems = checkFullPlan(full, dayCount, draft)
     if (problems.length === 0) {
       const { error: saveError } = await db.from('plans').update({ full_itinerary: full }).eq('id', planId)
@@ -98,6 +106,35 @@ async function generateFullPlan(formData: FormData) {
 
   // 두 번 다 걸렸다. 저장하지 않았으니 버튼이 그대로 있다 — 이유를 그 신청 옆에 보여 준다
   redirect(`/admin?failed=${planId}&why=${encodeURIComponent(problems.slice(0, 3).join(' · '))}`)
+}
+
+/**
+ * **시험용** — 손님 신청 없이 초안 번호만으로 유료 일정을 만든다 (써니 2026-12-01: 유료 일정을 한 번도 못 봤다).
+ * 유료 주문이 닫혀 있어(lib/orders.ts) 상담 신청 칸이 생기지 않으니, 위 목록에는 누를 버튼이 없다.
+ * 만드는 방식은 손님 신청 때와 똑같다(generateFullPlan) — 다 되면 결과 화면으로 바로 간다.
+ * 관리자 비밀번호 뒤에만 있다. 누를 때마다 AI 요금이 나간다.
+ */
+async function generateTestPlan(formData: FormData) {
+  'use server'
+  // 번호만 넣어도, 초안 주소를 통째로 붙여 넣어도 된다 — 안에서 번호만 꺼낸다
+  const planId = String(formData.get('planId') ?? '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0]
+  if (!planId) redirect(`/admin?failed=test&why=${encodeURIComponent('초안 번호를 찾지 못했습니다 — 초안 주소를 그대로 붙여 넣어 보세요')}`)
+  const form = new FormData()
+  form.set('planId', planId)
+  try {
+    await generateFullPlan(form)
+  } catch (e) {
+    unstable_rethrow(e) // 검사에 걸렸을 때의 redirect 는 그대로 보낸다
+    // AI 가 시간 안에 못 끝냈거나 오류를 냈다 — 빈 오류 화면 대신 이유를 이 칸 아래에 띄운다
+    const err = e as { name?: string; status?: number; message?: string }
+    const why = err.name === 'TimeoutError' || err.name === 'AbortError'
+      ? 'AI 가 시간 안에 끝내지 못했습니다 — 한 번 더 눌러 보세요'
+      : `AI 오류 ${err.status ?? ''} ${String(err.message ?? e).slice(0, 120)}`
+    console.error('시험용 유료 일정 실패:', planId, e)
+    redirect(`/admin?failed=test&why=${encodeURIComponent(why)}`)
+  }
+  // 검사에 걸리면 generateFullPlan 이 /admin?failed= 로 보낸다. 여기까지 왔으면 저장됐다
+  redirect(`/plan/${planId}/full`)
 }
 
 function when(iso: string) {
@@ -127,10 +164,26 @@ export default async function AdminPage({
   // 어떤 초안이 이미 유료 일정까지 만들어졌는지. 버튼을 두 번 눌러 요금이 두 번 나가는 걸 막는다.
   const { data: ready } = await db.from('plans').select('id').not('full_itinerary', 'is', null)
   const fullPlanReady = new Set((ready ?? []).map((p) => p.id))
+  // 시험용 칸에서 만들다 실패한 경우 — 신청 목록에 없는 초안이면 시험용 칸 아래에 이유를 띄운다
+  const testFailed = failedPlan !== null && !consultations.data?.some((c) => c.plan_id === failedPlan)
 
   return (
     <main className="mx-auto max-w-5xl p-6 font-sans">
       <h1 className="text-2xl font-bold">관리자</h1>
+
+      <section className="mt-6 rounded border border-dashed border-gray-400 p-4">
+        <h2 className="text-lg font-semibold">시험용 유료 일정 만들기</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          손님 신청 없이 초안으로 바로 만든다 — 초안 주소를 통째로 붙여 넣어도 된다. 누를 때마다 AI 요금이 나가고, 1~3분 걸린다.
+          칸이 비어 있으면 눌러도 넘어가지 않는다.
+        </p>
+        {testFailed && <p className="mt-2 text-sm text-red-600">못 만들었다: {failedWhy}</p>}
+        <form action={generateTestPlan} className="mt-3 flex flex-wrap gap-2">
+          {/* 예시 번호를 흐린 글씨로 넣어 뒀더니 이미 채워진 줄 알고 눌렀다 (써니 2026-12-04) — 예시는 글로만 */}
+          <input name="planId" required placeholder="여기에 초안 번호나 초안 주소를 붙여 넣으세요" className="min-w-0 flex-1 rounded border border-gray-400 px-2 py-1 text-sm" />
+          <PendingButton label="만들기" pendingLabel="만드는 중… 1~3분, 창을 닫지 마세요" />
+        </form>
+      </section>
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">
