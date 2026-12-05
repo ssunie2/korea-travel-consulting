@@ -1,4 +1,5 @@
 import { Type } from '@google/genai'
+import { curatedSection } from './curated-places.ts'
 import type { FreeItinerary, PlanInput } from './types'
 import { seoulSection } from './seoul-picks.ts'
 
@@ -403,7 +404,7 @@ Trip:
 - Styles: ${input.styles.length ? input.styles.join(', ') : 'no preference'}
 ${shape(input)}${input.dietary?.length ? `- MUST WORK AROUND: ${input.dietary.join(', ')}\n  Every food recommendation must respect this. Do not suggest anything they cannot eat or reach.` : ''}
 
-${draft ? draftSection(draft, input.durationDays) : ''}## 1. Route — this is the main thing
+${draft ? draftSection(draft, input.durationDays) : ''}${curatedSection(input, draft)}## 1. Route — this is the main thing
 
 - Write exactly ${input.durationDays} days, dayNumber 1 to ${input.durationDays}. Every day needs its own stops.
 - Group each day by AREA. A day should stay in one part of the city or region.
