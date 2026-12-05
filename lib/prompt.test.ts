@@ -49,16 +49,6 @@ test('유료 지시문이 초안의 장소를 넘기고 빼지 말라고 한다'
   assert.match(지시문, /Write exactly 3 days/, '날 수를 못 박는 줄이 없다')
 })
 
-test('초안이 없으면 초안 부분 없이 만든다 (옛 신청)', () => {
-  assert.doesNotMatch(buildFullPlanPrompt(input), /The free draft/)
-})
-
-test('유료 형식이 날 수를 여행 길이로 못 박는다', () => {
-  const days = fullItinerarySchema(4).properties.days
-  assert.equal(days.minItems, 4)
-  assert.equal(days.maxItems, 4)
-})
-
 /**
  * 읽는 사람은 외국인 여행객 — 한국 휴대폰·계좌가 있어야 쓰는 건 팁으로 주지 않는다 (써니 2026-12-05).
  * 시험 유료 일정의 망원시장 팁이 "온누리상품권 모바일 충전 앱으로 10% 할인"이었다.
@@ -73,3 +63,14 @@ test('무료 초안·유료 일정 둘 다: 외국인 여행객 눈높이 + 온�
   // 유료 일정의 '현지인만 아는 것'도 외국인 눈높이로
   assert.match(buildFullPlanPrompt(input), /something every Korean knows\s+but a foreign visitor would not/)
 })
+
+test('초안이 없으면 초안 부분 없이 만든다 (옛 신청)', () => {
+  assert.doesNotMatch(buildFullPlanPrompt(input), /The free draft/)
+})
+
+test('유료 형식이 날 수를 여행 길이로 못 박는다', () => {
+  const days = fullItinerarySchema(4).properties.days
+  assert.equal(days.minItems, 4)
+  assert.equal(days.maxItems, 4)
+})
+
