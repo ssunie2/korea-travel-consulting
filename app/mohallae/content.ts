@@ -396,5 +396,6 @@ export const footer = {
   tagline: "모할래? · what shall we do?",
   place: { ko: "대한민국 서울", en: "Seoul, Korea" },
   faq: { ko: "자주 묻는 것", en: "Questions" },
+  terms: { ko: "이용약관", en: "Terms" },
   privacy: { ko: "개인정보 처리방침", en: "Privacy" },
 };
