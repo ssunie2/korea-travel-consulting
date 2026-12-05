@@ -73,4 +73,3 @@ test('유료 형식이 날 수를 여행 길이로 못 박는다', () => {
   assert.equal(days.minItems, 4)
   assert.equal(days.maxItems, 4)
 })
-
