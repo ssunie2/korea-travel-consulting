@@ -10,8 +10,12 @@ import type { FreeItinerary, PlanInput } from './types'
  * - **구별 외국인 방문 비율** — 한국관광 데이터랩, 국가별 방한현황(빅데이터) > 관광객 지역별 방문비율.
  *   2025-11 ~ 2026-10, 로밍 기반 일자별 순방문자. 중구 22.9 · 종로 11.8 · 마포 10.4 · 강남 9.3 · 용산 8.7 ·
  *   성동 5.2 · 영등포 4.3 · 서초 4.1 · 서대문 3.5 · 송파 3.1 (%). https://datalab.visitkorea.or.kr
- * - **외국인 방문이 빨리 늘어난 동** — 데이터랩 같은 메뉴, 2026-08~10 직전 대비. 성수2가1동 +136% ·
- *   잠실4동 · 문래동 · 용산2가동(해방촌) +82.5%
+ *   국적별 강남구 순위: 미국 2위(13.6) · 일본 3위(9.9) · 중국 4위(8.1) (같은 기간, 2026-12-06 받음)
+ * - **외국인 방문이 빨리 늘어난 동** — 데이터랩 첫 화면 '외국인 방문자 급등 동네'(qid MM_HO_HOT_001_002_DETAIL,
+ *   SIDO_CD·SGG_CD 로 구를 고른다). **전년 같은 때 대비** (처음에 '직전 대비'로 잘못 적었다 — 화면 글은 '전년 동기 대비').
+ *   2026-08~10: 성수2가1동 +136% · 잠실4동 · 문래동 · 용산2가동(해방촌) +82.5%
+ *   2026-09~11 강남구 (3달 외국인 방문자): 삼성1동 100만 +25.9% · 압구정동 65만 +27.5% · 청담동 37만 +20.3% ·
+ *   논현2동 29만 +29.3%. 서초구: 서초2동(강남역 서쪽) 25만 +17.2%
  * - **명소별 외국인 일평균 유동인구** — 서울AI재단 2025 (SKT 로밍). 명동 100,910 · N서울타워 57,370 ·
  *   삼성역·코엑스 46,813 · 강남역 41,210 · 홍대 40,213. 늘어난 폭은 DDP +12.1% · 홍대·낙산공원 +10.5% ·
  *   광장시장 +10.4% · 경복궁 +10.2%. https://www.newsis.com/view/NISX20260721_0003717515
@@ -58,6 +62,12 @@ export const SEOUL_AREAS: Area[] = [
     why: 'Gangnam-gu is fourth (about 9%) and second for visitors from the US, UK and Australia; Samseong/COEX is the third-busiest spot',
     flow: ['Bongeunsa Temple', 'COEX and Starfield Library', 'Lotte World Tower (Seoul Sky)', 'Seokchon Lake'],
     timing: 'the temple in the morning, the observation deck at sunset',
+  },
+  {
+    name: 'Sinsa · Apgujeong · Cheongdam',
+    why: 'the other half of Gangnam-gu, third for visitors from Japan; foreign visits to Apgujeong and Cheongdam rose 20–28% on a year earlier, and Gangnam Station is among the five busiest spots',
+    flow: ['Cheongdam fashion street', 'Dosan Park and Apgujeong Rodeo', 'Garosu-gil in Sinsa-dong', 'Jamwon Han River Park at sunset, or Gangnam Station streets after dark'],
+    timing: 'boutiques and cafés open late morning; the Han River at sunset (a walk from Sinsa Station), or Gangnam Station after dark (a short ride on the Sinbundang Line)',
   },
   {
     name: 'Yongsan · Itaewon · Haebangchon',
@@ -232,18 +242,20 @@ export function clashNote(clashes: ReturnType<typeof closedClashes>): string {
  * 왼쪽은 질문 흐름(app/mohallae/plan/flow.ts AREAS)의 value 앞부분이다 — 줄이 길면 "Bukchon" 처럼 앞 단어만 온다.
  */
 const NEAR: { match: RegExp; covers: number[]; near: number[] }[] = [
-  { match: /^gwanghwamun/i, covers: [2], near: [1, 7] },
-  { match: /^bukchon/i, covers: [2], near: [1, 7] },
-  { match: /^myeongdong/i, covers: [1], near: [2, 5, 7] },
-  { match: /^dongdaemun/i, covers: [7], near: [1, 2, 6] },
-  { match: /^euljiro/i, covers: [7], near: [1, 2, 6] },
-  { match: /^hongdae/i, covers: [3], near: [1, 8] },
-  { match: /^seongsu/i, covers: [6], near: [4, 7] },
-  { match: /^itaewon/i, covers: [5], near: [1, 8] },
-  { match: /^yongsan/i, covers: [5], near: [1, 8] },
-  { match: /^yeouido/i, covers: [8], near: [3, 5] },
-  { match: /^gangnam/i, covers: [], near: [4, 5, 6] },
-  { match: /^jamsil/i, covers: [4], near: [6] },
+  { match: /^gwanghwamun/i, covers: [2], near: [1, 8] },
+  { match: /^bukchon/i, covers: [2], near: [1, 8] },
+  { match: /^myeongdong/i, covers: [1], near: [2, 6, 8] },
+  { match: /^dongdaemun/i, covers: [8], near: [1, 2, 7] },
+  { match: /^euljiro/i, covers: [8], near: [1, 2, 7] },
+  { match: /^hongdae/i, covers: [3], near: [1, 9] },
+  // 서울숲역 ↔ 압구정로데오역은 수인분당선 한 정거장 — 강 건너지만 짧다
+  { match: /^seongsu/i, covers: [7], near: [4, 5, 8] },
+  { match: /^itaewon/i, covers: [6], near: [1, 9] },
+  { match: /^yongsan/i, covers: [6], near: [1, 9] },
+  { match: /^yeouido/i, covers: [9], near: [3, 6] },
+  // 2026-12-06 전에는 강남을 골라도 덮는 동네가 없었다(covers: []) — 신사·압구정·청담을 5번으로 넣었다
+  { match: /^gangnam/i, covers: [5], near: [4, 6, 7] },
+  { match: /^jamsil/i, covers: [4], near: [5, 7] },
 ]
 
 /** styles 의 "Areas: …" 줄에서 고른 동네만. '잘 모르겠어요'("please suggest")면 빈 목록 */
