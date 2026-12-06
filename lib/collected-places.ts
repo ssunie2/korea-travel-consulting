@@ -8,6 +8,8 @@ import type { Place } from './curated-places.ts'
  * - 지점·도로명 주소를 공식 출처(미쉐린 가이드·공식 사이트·서울/구청 관광 페이지)나 지도로 확인한 곳만
  * - `facts` 에는 출처에 적힌 사실만 — 맛 평가·가격은 쓰지 않는다. 시간은 자주 바뀌니 확인된 것만, 짧게
  * - 병원·의원은 넣지 않는다 (팀 규칙 3장 1번). 가게에서 받는 것도, 제휴 링크도 없다
+ * - **사건·사고·논란으로 보도된 곳은 모으지 않는다** (써니 2026-12-06: "모할래 브랜드 이미지를 깎을 수 없다").
+ *   노동·위생·차별·안전사고·바가지 등. 인기가 많아도 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)을 이 이유로 뺐다
  * - 확인 기록(출처 링크·확인 날짜·주의할 점)은 Claude 프로젝트 문서 `claude/collected-places.md`
  *
  * 지시문에서는 "우리가 가 본 곳"과 다른 제목으로 나가고, 우리 곳이 같은 자리에 맞으면 우리 곳이 먼저다.
@@ -20,6 +22,13 @@ import type { Place } from './curated-places.ts'
 const SINSA = ['신사', 'sinsa', '가로수길', 'garosu', '잠원', 'jamwon', '新沙', '林荫道', '林蔭道', 'カロスキル', '蚕院']
 const APGUJEONG = ['압구정', 'apgujeong', '도산공원', 'dosan park', '狎鸥亭', '狎鷗亭', '狎鴎亭', '岛山公园', '島山公園']
 const CHEONGDAM = ['청담', 'cheongdam', 'k-star road', '케이스타로드', '한류스타거리', '清潭']
+const COEX = ['코엑스', 'coex', '삼성역', '삼성동', 'samseong', '봉은사', 'bongeunsa', '별마당', 'starfield', '三成', '奉恩寺', '星空图书馆', '星空圖書館', 'コエックス', 'ピョルマダン']
+const SEOLLEUNG = ['선릉', '선정릉', 'seolleung', '宣陵', '宣靖陵', 'ソンルン']
+const JAMSIL = ['잠실', 'jamsil', '석촌', 'seokchon', '송리단길', 'songnidan', '롯데월드', 'lotte world', '올림픽공원', 'olympic park', '방이', 'bangi',
+  '蚕室', '蠶室', '石村', '乐天世界', '樂天世界', 'ロッテワールド', '奥林匹克公园', '奧林匹克公園', 'オリンピック公園', '芳荑']
+const MYEONGDONG = ['명동', 'myeongdong', '을지로', 'euljiro', '충무로', 'chungmuro', '明洞', '乙支路', '忠武路', 'ミョンドン']
+const NAMDAEMUN = ['남대문', 'namdaemun', '회현', 'hoehyeon', '숭례문', '南大门', '南大門', '会贤', '會賢', '崇礼门', '崇禮門']
+const NAMSAN = ['남산', 'namsan', '서울타워', 'seoul tower', '南山', '首尔塔', '首爾塔', 'ソウルタワー']
 const GANGNAM_STATION = ['강남역', 'gangnam station', '江南站', '江南駅', '역삼', 'yeoksam', '驿三', '駅三', '신논현', 'sinnonhyeon', '언주', 'eonju']
 
 const BY = 'Claude 수집 2026-12-06'
@@ -53,18 +62,6 @@ export const COLLECTED: Place[] = [
     sources: ['https://www.esquirekorea.co.kr/article/78815', 'https://www.siksinhot.com/P/242582', 'https://hotplacehunter.co.kr/?p=89478'],
   },
   {
-    name: 'Pro Soy Crab Sinsa main branch (프로간장게장 신사본점)',
-    area: 'Gangnam/Sinsa (near Sinsa Station)',
-    near: [...SINSA],
-    address: '7 Gangnam-daero 97-gil, Seocho-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'Ganjang gejang — raw blue crab marinated in soy sauce — and a spicy marinated version. '
-      + 'One of the best-known soy-crab restaurants in Seoul and popular with visitors from abroad.',
-    contains: ['raw crab', 'shellfish'],
-    by: BY,
-    sources: ['https://www.siksinhot.com/P/242316', 'https://polle.com/place/28qMFZ'],
-  },
-  {
     name: 'Gebang Sikdang (게방식당)',
     area: 'Gangnam/Apgujeong Rodeo',
     near: [...APGUJEONG, ...CHEONGDAM],
@@ -87,19 +84,6 @@ export const COLLECTED: Place[] = [
     contains: ['beef', 'pork'],
     by: BY,
     sources: ['https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/jinmi-pyungyang-naengmyeon'],
-  },
-  // ── 카페 ──
-  {
-    name: 'London Bagel Museum Dosan (런던베이글뮤지엄 도산점)',
-    area: 'Gangnam/Apgujeong Rodeo (Dosan Park side)',
-    near: [...APGUJEONG],
-    address: '33 Eonju-ro 168-gil, Gangnam-gu, Seoul',
-    kind: 'cafe',
-    facts: 'Bagels, bagel sandwiches and many cream-cheese flavours in a London-bakery-style room. Opens 08:00. '
-      + 'Queues are long — even takeaway can take 20 minutes or more on weekend mornings, so come early on a weekday. '
-      + 'No children allowed (a "no-kids zone").',
-    by: BY,
-    sources: ['https://www.siksinhot.com/P/1444441'],
   },
   // ── 볼거리 ──
   {
@@ -192,5 +176,304 @@ export const COLLECTED: Place[] = [
       + 'some rooms take pets; rooftop bar.',
     by: BY,
     sources: ['https://www.booking.com/hotel/kr/cappuccino.en-gb.html', 'https://thecalmchronicle.com/hotel-cappuccino-a-trendy-instagrammable-hotel-in-gangnam/', 'https://mom-mom.net/travel/properties/64f80baaacd3f742aa51a650'],
+  },
+
+  // ━━ 2차 — 코엑스·봉은사·잠실 (2026-12-06) ━━
+  // ── 먹을 곳 ──
+  {
+    name: 'Nongmin Baegam Sundae main branch (농민백암순대 본점)',
+    area: 'Gangnam/Seolleung (one stop from Samseong/COEX)',
+    near: [...SEOLLEUNG, ...COEX],
+    address: '40-4 Seolleung-ro 86-gil, Gangnam-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Sundae-gukbap — a rich pork soup with Baegam-style sundae (a lighter pork sausage) and sliced pork. '
+      + 'One of the best-known sundae-soup places in Seoul, so waits of an hour are common: write your name on the paper list '
+      + 'by the door and stay close — names are crossed out if you are not there when called. '
+      + 'The main building and the annex face each other across the alley. About 6 minutes\' walk from Seolleung Station.',
+    contains: ['pork', 'offal'],
+    by: BY,
+    sources: ['https://www.siksinhot.com/P/316304', 'https://magazine.hankyung.com/business/article/202610016709b', 'https://world.nol.com/en/content/pois/b915d32c-a060-4300-926a-f15252e2d049'],
+  },
+  {
+    name: 'Bongpiyang Bangi main branch (봉피양 방이점)',
+    area: 'Songpa/Bangi (near Olympic Park)',
+    near: [...JAMSIL],
+    address: '1-4 Yangjae-daero 71-gil, Songpa-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'The main branch of Bongpiyang (run by the Byeokje Galbi group): Pyongyang-style cold buckwheat noodles — broth made every '
+      + 'morning from Korean beef, noodles made in-house — and grilled pork galbi in a herb marinade; Korean-beef patties too.',
+    contains: ['pork', 'beef'],
+    by: BY,
+    sources: ['https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=193200', 'https://polle.com/place/4NrUVe/%EB%B4%89%ED%94%BC%EC%96%91'],
+  },
+  {
+    name: 'Jamsil Saemaeul Traditional Market (잠실 새마을전통시장)',
+    area: 'Songpa/Jamsilsaenae (next to Jamsil Baseball Stadium)',
+    near: [...JAMSIL, '새마을', 'saemaeul', '잠실새내', 'jamsilsaenae', '잠실야구장'],
+    address: '24 Seokchonhosu-ro 12-gil, Songpa-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'A neighbourhood market of about 50 years, 4 minutes\' walk from Jamsilsaenae Station (Line 2) and next to Jamsil Baseball Stadium. '
+      + 'Ballpark food to take away — jokbal (braised pork trotters), fried chicken, dumplings, tteokbokki — and snacks such as '
+      + 'kkwabaegi (twisted doughnuts). Liveliest on baseball nights; each stall keeps its own hours.',
+    contains: ['pork'],
+    by: BY,
+    sources: ['https://mediahub.seoul.go.kr/archives/1215221', 'https://bofuregi.blogspot.com/2024/08/jamsil-saemaul-traditional-market-in-seoul-and-nearby-attractions.html'],
+  },
+  // ── 볼거리 ──
+  {
+    name: 'Bongeunsa Temple (봉은사)',
+    area: 'Gangnam/Samseong (across from COEX)',
+    near: [...COEX],
+    address: '531 Bongeunsa-ro, Gangnam-gu, Seoul',
+    kind: 'activity',
+    facts: 'A thousand-year-old Buddhist temple across the road from COEX, right outside Bongeunsa Station (Line 9) exit 1. Free to enter. '
+      + 'Short temple-experience programmes for visitors (tea meditation, a temple walk) run on set days — times change, so check first.',
+    by: BY,
+    sources: ['https://www.trvlogue.com/ko/seoul-bongeunsa-temple-guide', 'https://mediahub.seoul.go.kr/archives/2019030', 'https://www.reportera.co.kr/travel/bongeunsa-temple-seoul-city/'],
+  },
+  {
+    name: 'Starfield Library (별마당도서관)',
+    area: 'Gangnam/Samseong (inside COEX Mall)',
+    near: [...COEX],
+    address: 'COEX Mall, 513 Yeongdong-daero, Gangnam-gu, Seoul',
+    kind: 'activity',
+    facts: 'A free, open library in the middle of COEX Mall with 13 m-high bookshelves and hundreds of magazines, many from abroad. '
+      + 'Open every day 10:30–22:00. Linked underground to Samseong Station (Line 2) and Bongeunsa Station (Line 9, exit 7).',
+    by: BY,
+    sources: ['https://www.yugacrew.com/crewletter/starfield-lib', 'https://seoulstart.com/places/starfield-library', 'https://mediahub.seoul.go.kr/archives/1094120'],
+  },
+  {
+    name: 'COEX Aquarium (코엑스 아쿠아리움)',
+    area: 'Gangnam/Samseong (inside COEX Mall)',
+    near: [...COEX],
+    address: 'COEX Mall, 513 Yeongdong-daero, Gangnam-gu, Seoul',
+    kind: 'activity',
+    facts: 'A large indoor aquarium in COEX Mall — good for children and rainy days. 10:00–20:00, last entry 19:00; ticketed.',
+    by: BY,
+    sources: ['https://www.yugacrew.com/crewletter/coex-things-to-do'],
+  },
+  {
+    name: 'Seolleung and Jeongneung Royal Tombs (선릉과 정릉)',
+    area: 'Gangnam/Seolleung (one stop from Samseong/COEX)',
+    near: [...SEOLLEUNG, ...COEX],
+    address: '1 Seolleung-ro 100-gil, Gangnam-gu, Seoul',
+    kind: 'activity',
+    facts: 'Tombs of Joseon kings Seongjong and Jungjong and Queen Jeonghyeon in a pine wood among Gangnam\'s towers — part of the UNESCO '
+      + 'World Heritage "Royal Tombs of the Joseon Dynasty". About 5–7 minutes from Seolleung Station exit 10; small entry fee. '
+      + 'Usually closed on Mondays — check before going.',
+    by: BY,
+    sources: ['https://mediahub.seoul.go.kr/archives/2002081', 'https://mediahub.seoul.go.kr/archives/2013539', 'https://www.yugacrew.com/crewletter/coex-things-to-do'],
+  },
+  {
+    name: 'Seoul Sky observatory, Lotte World Tower (서울스카이)',
+    area: 'Songpa/Jamsil',
+    near: [...JAMSIL],
+    address: '300 Olympic-ro, Songpa-gu, Seoul (Lotte World Tower, floors 117–123)',
+    kind: 'activity',
+    facts: 'Observatory at the top of the 123-floor, 555 m Lotte World Tower, Korea\'s tallest building — 360-degree views over Seoul '
+      + 'and Seokchon Lake. Ticketed.',
+    by: BY,
+    sources: ['https://www.ktriptips.com/kor/tourspot/2492348', 'https://mediahub.seoul.go.kr/archives/2008011'],
+  },
+  {
+    name: 'Lotte World Adventure (롯데월드 어드벤처)',
+    area: 'Songpa/Jamsil',
+    near: [...JAMSIL],
+    address: '240 Olympic-ro, Songpa-gu, Seoul',
+    kind: 'activity',
+    facts: 'Theme park with a huge indoor park plus Magic Island, the outdoor part on Seokchon Lake — works in any weather. '
+      + 'Ticketed. From Jamsil Station (Lines 2 and 8) exit 4.',
+    by: BY,
+    sources: ['https://www.ktriptips.com/kor/tourspot/126498', 'https://travel.sygic.com/ko/poi/losdewoldeu-poi:21270', 'https://thesoulofseoul.net/lotte-world-seoul/'],
+  },
+  {
+    name: 'Seokchon Lake (석촌호수)',
+    area: 'Songpa/Jamsil',
+    near: [...JAMSIL],
+    address: 'Seokchon Lake, Songpa-gu, Seoul (east lake: 166 Songpanaru-gil)',
+    kind: 'activity',
+    facts: 'Two lakes, east and west, with a 2.5 km walking loop (about an hour all round) between Lotte World Tower and Lotte World\'s '
+      + 'Magic Island. About 1,100 cherry trees make it one of Seoul\'s best cherry-blossom walks in early April, and it is lit up at night. '
+      + 'About 10 minutes\' walk from Jamsil Station.',
+    by: BY,
+    sources: ['https://mediahub.seoul.go.kr/archives/2002147', 'https://mediahub.seoul.go.kr/archives/2007461', 'https://www.fnnews.com/news/202503251049417041', 'https://mediahub.seoul.go.kr/archives/2014140'],
+  },
+  {
+    name: 'Olympic Park (올림픽공원)',
+    area: 'Songpa/Bangi',
+    near: [...JAMSIL],
+    address: '424 Olympic-ro, Songpa-gu, Seoul',
+    kind: 'activity',
+    facts: 'A huge park built for the 1988 Seoul Olympics around the old Mongchon earthen fortress. Free; open 05:00–22:00. '
+      + 'Best-known sights: the World Peace Gate and the "Lone Tree" standing alone on a wide lawn — the park has many gates, so head for '
+      + 'the one nearest what you want to see. Mongchontoseong Station (Line 8) exit 1, or Olympic Park Station (Lines 5 and 9) exit 3.',
+    by: BY,
+    sources: ['https://mediahub.seoul.go.kr/archives/2006843', 'https://mediahub.seoul.go.kr/archives/2004074', 'https://mediahub.seoul.go.kr/archives/2003145'],
+  },
+  {
+    name: 'Songnidan-gil (송리단길)',
+    area: 'Songpa/Songpa-dong (behind Seokchon Lake)',
+    near: [...JAMSIL],
+    address: 'Around Baekjegobun-ro, Songpa-dong, Songpa-gu, Seoul',
+    kind: 'activity',
+    facts: 'Residential lanes behind Seokchon Lake filled with independent cafés, restaurants and bars; it grew fast after Lotte World Tower '
+      + 'opened in 2017. Good for an afternoon café stop or dinner after the lake.',
+    by: BY,
+    sources: ['https://bizhankook.com/articles/17371.html'],
+  },
+  // ── 묵을 곳 ──
+  {
+    name: 'Signiel Seoul (시그니엘 서울)',
+    area: 'Songpa/Jamsil (Lotte World Tower)',
+    near: [...JAMSIL],
+    address: '300 Olympic-ro, Songpa-gu, Seoul (Lotte World Tower)',
+    kind: 'stay',
+    facts: 'Luxury hotel high in Lotte World Tower — 235 rooms on floors 87–101, looking over the Han River and Seokchon Lake. '
+      + 'The guest lounge does not admit children under 13.',
+    by: BY,
+    sources: ['https://www.lottehotel.com/cms/asset/2025/03/13/23403/7270-brochure-LTSG.pdf', 'https://www.stayfolio.com/findstay/signiel-seoul?adult_cnt=2'],
+  },
+  {
+    name: 'Park Hyatt Seoul (파크 하얏트 서울)',
+    area: 'Gangnam/Samseong (opposite COEX)',
+    near: [...COEX],
+    address: '606 Teheran-ro, Gangnam-gu, Seoul',
+    kind: 'stay',
+    facts: 'Luxury hotel opposite COEX, about a minute from Samseong Station exit 1 (Line 2); 185 rooms with floor-to-ceiling windows '
+      + 'and an indoor pool on a top floor. Staff can help in English, Chinese and Japanese.',
+    by: BY,
+    sources: ['https://www.hyatt.com/park-hyatt/ko-KR/selph-park-hyatt-seoul/faqs', 'https://www.hyatt.com/park-hyatt/ko-KR/selph-park-hyatt-seoul', 'https://www.stayfolio.com/findstay/park-hyatt-seoul'],
+  },
+  {
+    name: 'L7 Gangnam by LOTTE (L7 강남)',
+    area: 'Gangnam/Seolleung (one stop from Samseong/COEX)',
+    near: [...SEOLLEUNG, ...COEX],
+    address: '415 Teheran-ro, Gangnam-gu, Seoul',
+    kind: 'stay',
+    facts: 'Four-star lifestyle hotel a few minutes from Seolleung Station exit 10 (Line 2), next to the Seolleung and Jeongneung royal tombs; '
+      + 'kiosk check-in and a guest terrace with a foot spa. Mid-range for the area.',
+    by: BY,
+    sources: ['https://www.hotelscombined.co.kr/Hotel/L7_Gangnam.htm?a_aid=108340', 'https://www.ktriptips.com/kor/stay/2548198', 'https://mom-mom.net/travel/properties/64f0bcdd0e9d8fca1f913491'],
+  },
+  {
+    name: 'Lotte Hotel World (롯데호텔 월드)',
+    area: 'Songpa/Jamsil (Lotte World)',
+    near: [...JAMSIL],
+    address: '240 Olympic-ro, Songpa-gu, Seoul',
+    kind: 'stay',
+    facts: 'Hotel inside the Lotte World complex at Jamsil Station, with a door straight into Lotte World Adventure; indoor pool and a kids\' '
+      + 'lounge — an easy pick for families.',
+    by: BY,
+    sources: ['https://mom-mom.net/travel/properties/695ba7697c4b817000c92558', 'https://mom-mom.net/momnolja/properties/64f0bcd10e9d8fca1f9133ba'],
+  },
+
+  // ━━ 3차 — 명동·남대문·남산 (2026-12-06) ━━
+  // ── 먹을 곳 ──
+  {
+    name: 'Hadongkwan Myeongdong main branch (하동관 명동본점)',
+    area: 'Myeongdong',
+    near: [...MYEONGDONG],
+    address: '12 Myeongdong 9-gil, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Seoul-style gomtang — a clear Korean-beef soup with sliced beef and rice — served since 1939 and now run by the third generation. '
+      + 'Michelin Bib Gourmand. It closes around 4 pm, or earlier once the day\'s soup runs out, so go for breakfast or lunch. '
+      + 'About 4 minutes from Euljiro 1-ga Station (Line 2).',
+    contains: ['beef', 'offal'],
+    by: BY,
+    sources: ['https://guide.michelin.com/hk/zh_HK/seoul-capital-area/kr-seoul/restaurant/hadongkwan', 'https://www.insight.co.kr/news/546916', 'https://world.nol.com/en/content/pois/27c48f05-7036-498f-a356-42a62cd886e2', 'https://www.siksinhot.com/P/29781'],
+  },
+  {
+    name: 'Huirak Galchi (희락갈치)',
+    area: 'Namdaemun Market (cutlassfish alley)',
+    near: [...NAMDAEMUN],
+    address: '22-6 Namdaemunsijang-gil, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Galchi-jorim — cutlassfish braised in a spicy red sauce — at the best-known of the ten or so fish restaurants in Namdaemun Market\'s '
+      + 'cutlassfish alley, much visited by travellers from abroad; grilled mackerel and mixed grilled fish too. Open 07:00–21:00.',
+    contains: ['fish', 'spicy'],
+    by: BY,
+    sources: ['https://info.koreacharts.com/tour/747813/contents.html', 'https://info.koreacharts.com/tour/748018/contents.html'],
+  },
+  {
+    name: 'Seoryung (서령)',
+    area: 'Hoehyeon (by Namdaemun Market, below Namsan)',
+    near: [...NAMDAEMUN, ...MYEONGDONG],
+    address: '1F, 10 Sowol-ro, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Pyongyang-style cold noodles of 100% buckwheat, milled in-house and made to order, in a broth of Ganghwa Island Korean beef — '
+      + 'by a couple who have worked with buckwheat for over 20 years. Chosen for the Michelin Bib Gourmand in 2025. Open 11:00–20:50.',
+    contains: ['beef', 'buckwheat'],
+    by: BY,
+    sources: ['https://www.gqkorea.co.kr/2025/03/12/%EC%A3%BC%EB%A7%90%EC%97%94-new-%EB%B9%95-%EA%B5%AC%EB%A5%B4%EB%A7%9D-%EC%8B%9D%EB%8B%B9%EC%9C%BC%EB%A1%9C', 'https://hotplacehunter.co.kr/?p=87726'],
+  },
+  // ── 볼거리 ──
+  {
+    name: 'Namdaemun Market (남대문시장)',
+    area: 'Namdaemun',
+    near: [...NAMDAEMUN],
+    address: 'Namdaemun Market, Jung-gu, Seoul (Hoehyeon Station, Line 4, exit 5)',
+    kind: 'activity',
+    facts: 'Seoul\'s biggest traditional market — about 10,000 shops selling clothes, kitchenware, imported snacks and more — and lately famous '
+      + 'for a viral scarf shop. Street food to try: dumplings, vegetable hotteok, kalguksu, and the cutlassfish alley. Start from Hoehyeon '
+      + 'Station exit 5. Carry some cash — paying by card is not always easy at the stalls.',
+    by: BY,
+    sources: ['https://www.ktriptips.com/kor/shopping/132180', 'https://mediahub.seoul.go.kr/archives/2019924', 'https://biz.heraldcorp.com/article/10925871', 'https://www.trvlogue.com/ko/namdaemun-market-guide'],
+  },
+  {
+    name: 'N Seoul Tower (N서울타워)',
+    area: 'Namsan summit',
+    near: [...NAMSAN],
+    address: 'Summit of Namsan, Yongsan-gu, Seoul',
+    kind: 'activity',
+    facts: 'The tower on top of Namsan (built 1975, N Seoul Tower since 2005). The observatory is open until 22:30 on weekdays and 23:00 at weekends '
+      + '— the city lights at night are the draw; ticketed. Love locks on the terrace at its foot.',
+    by: BY,
+    sources: ['https://cjnews.cj.net/?p=38870', 'https://www.yugacrew.com/crewletter/namsan-night-view', 'https://www.trvlogue.com/ko/seoul-namsan-tower-guide'],
+  },
+  {
+    name: 'Namsan Cable Car (남산케이블카)',
+    area: 'Myeongdong side of Namsan',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: '83 Sopa-ro, Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'Running since 1962: about 3 minutes up to near the summit, then a short walk to N Seoul Tower. Roughly 10:00–23:00. '
+      + 'The station is about 10 minutes uphill from Myeongdong Station exit 3. Queues can reach an hour at weekends, in the evening and in cold snaps.',
+    by: BY,
+    sources: ['https://www.trvlogue.com/ko/namsan-cable-car-guide', 'https://mediahub.seoul.go.kr/archives/162847', 'https://mediahub.seoul.go.kr/archives/2016679'],
+  },
+  {
+    name: 'Namsan North Forest Trail (남산 북측숲길)',
+    area: 'Myeongdong side of Namsan',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: 'From Myeongdong Station exit 3, past the cable car station (Namsan Park entrance 4), Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'A newer forest path that is the quickest way up Namsan on foot: from Myeongdong Station exit 3 past the cable car station to the summit '
+      + 'in about 25–35 minutes, uphill most of the way. A good free alternative when the cable car queue is long.',
+    by: BY,
+    sources: ['https://mediahub.seoul.go.kr/archives/2015205', 'https://mediahub.seoul.go.kr/archives/2016149', 'https://mediahub.seoul.go.kr/archives/2016424'],
+  },
+  {
+    name: 'Namsangol Hanok Village (남산골한옥마을)',
+    area: 'Chungmuro (foot of Namsan)',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: '28 Toegye-ro 34-gil, Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'Five Joseon-era hanok houses moved here and restored, with a traditional garden and pond at the foot of Namsan. Free. '
+      + 'Houses open Tuesday–Sunday 09:00–21:00 (April–October) or 09:00–20:00 (November–March), closed Mondays; the garden is open all day and night. '
+      + 'Chungmuro Station (Lines 3 and 4) exit 3 or 4.',
+    by: BY,
+    sources: ['https://news.seoul.go.kr/culture/archives/66', 'https://mediahub.seoul.go.kr/archives/2008692'],
+  },
+  // ── 묵을 곳 ──
+  {
+    name: 'L7 Myeongdong by LOTTE (L7 명동)',
+    area: 'Myeongdong',
+    near: [...MYEONGDONG, ...NAMSAN],
+    address: '137 Toegye-ro, Jung-gu, Seoul',
+    kind: 'stay',
+    facts: 'Four-star lifestyle hotel at the edge of Myeongdong, right by Myeongdong Station; some rooms look at N Seoul Tower, and the rooftop has an '
+      + 'outdoor foot spa. The rooftop bar is for adults (18+) only. Mid-to-upper price range for the area.',
+    by: BY,
+    sources: ['https://mom-mom.net/travel/properties/64f0bcd40e9d8fca1f9133ef', 'https://www.allurekorea.com/?p=47490', 'https://namu.moe/w/L7%20%EB%AA%85%EB%8F%99', 'https://www.trvlogue.com/ko/l7-myeongdong-hotel-review'],
   },
 ]
