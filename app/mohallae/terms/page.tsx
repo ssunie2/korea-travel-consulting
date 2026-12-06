@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../mohallae.module.css";
-import { langFrom, type Lang, type Pair } from "../content";
+import { CONTACT_EMAIL, langFrom, withLang, type Lang, type Pair } from "../content";
 import SubHeader from "../_components/SubHeader";
 import { Footer } from "../_components/MoreSections";
 
@@ -18,8 +18,8 @@ import { Footer } from "../_components/MoreSections";
  */
 
 // TODO(출시 전): 사업자등록이 끝나면 상호·대표자·사업자등록번호·주소를 채운다.
-// TODO(출시 전): CONTACT 를 실제 이메일로 바꾼다. 지금은 placeholder라 문의가 도착하지 않는다.
-const CONTACT = "hello@example.com";
+// 연락 메일은 개인정보 처리방침·취소·환불 규정과 같은 하나(content.ts 의 CONTACT_EMAIL) — 바꿀 때 한 곳만 고친다
+const CONTACT = CONTACT_EMAIL;
 const UPDATED = "19 September 2026";
 
 const TITLE: Pair<string> = { ko: "이용약관", en: "Terms of Service" };
@@ -178,7 +178,7 @@ export default async function TermsPage({ searchParams }: PageProps<"/mohallae/t
               ko: "문서는 프로그램이 만듭니다. 사람이 한 줄씩 확인하지 않습니다 — 그래서 값이 이 정도이고, 그래서 위 3장의 환불 규정이 있습니다.",
               en: "A program writes the document. No person checks it line by line — that is why it costs what it costs, and why the refund rules exist.",
             })}{" "}
-            <Link href="/refund" className={styles.textLink}>
+            <Link href={withLang("/mohallae/refund", lang)} className={styles.textLink}>
               {pick({ ko: "취소·환불 규정", en: "Cancellations & Refunds" })}
             </Link>
           </p>
