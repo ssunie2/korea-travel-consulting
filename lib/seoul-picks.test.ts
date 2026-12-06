@@ -111,8 +111,8 @@ test('고른 동네가 있으면 남는 날은 그 근처로만 채운다', () =
   const s = seoulSection({ ...seoul, durationDays: 4, visitedBefore: 'First time',
     styles: ['Plan: rough outline, key spots only', 'Areas: Gwanghwamun/Gyeongbokgung, Myeongdong/Namsan'] })
   assert.match(s, /They picked these areas: Gwanghwamun\/Gyeongbokgung, Myeongdong\/Namsan/)
-  // 광화문(2번)·명동(1번) 근처: 용산(5)·동대문(7) — 많이 가는 순
-  assert.match(s, /in this order: 5\. Yongsan[^;]*; 7\. Dongdaemun/)
+  // 광화문(2번)·명동(1번) 근처: 용산(6)·동대문(8) — 많이 가는 순
+  assert.match(s, /in this order: 6\. Yongsan[^;]*; 8\. Dongdaemun/)
   assert.doesNotMatch(s, /in this order:[^\n]*Seongsu/, '고르지 않은 성수가 근처 목록에 있다')
   assert.match(s, /Never add an area that is not in their picks or this nearby list/)
   // 고른 게 있으면 '1·2번 꼭'을 강제하지 않는다 — 손님이 고른 것을 밀어낼 수 있다
@@ -122,11 +122,29 @@ test('고른 동네가 있으면 남는 날은 그 근처로만 채운다', () =
 
 test('다시 오는 손님은 근처라도 명동·경복궁 쪽을 뒤로 미룬다', () => {
   const s = seoulSection({ ...seoul, visitedBefore: 'Been before', styles: ['Areas: Dongdaemun/DDP'] })
-  assert.match(s, /in this order: 6\. Seongsu[^;]*; 1\. Myeongdong[^;]*; 2\. Gyeongbokgung/)
+  assert.match(s, /in this order: 7\. Seongsu[^;]*; 1\. Myeongdong[^;]*; 2\. Gyeongbokgung/)
 })
 
 test("'잘 모르겠어요'면 고른 동네가 없는 것으로 본다", () => {
   assert.deepEqual(pickedAreas(['Areas: please suggest']), [])
   assert.deepEqual(pickedAreas(['Areas: Bukchon, Hongdae', 'Areas: Seongsu']), ['Bukchon', 'Hongdae', 'Seongsu'])
   assert.match(seoulSection({ ...seoul, styles: ['Areas: please suggest'] }), /areas 1 and 2 must both appear/)
+})
+
+/**
+ * 강남을 고르면 신사·압구정·청담(5번)이 그 동네가 된다 (써니 2026-12-06).
+ * 그 전에는 강남을 덮는 동네가 없어서(covers: []) 강남을 골라도 근처(코엑스·용산·성수)로만 채웠다.
+ */
+test('강남을 고르면 신사·압구정·청담 동네로 짜고, 남는 날은 그 근처로', () => {
+  const s = seoulSection({ ...seoul, durationDays: 3, visitedBefore: 'First time', styles: ['Areas: Gangnam/Apgujeong/Sinsa'] })
+  assert.match(s, /5\. Sinsa · Apgujeong · Cheongdam\n {3}Why:/)
+  assert.match(s, /Flow: Cheongdam fashion street → Dosan Park and Apgujeong Rodeo → Garosu-gil in Sinsa-dong/)
+  assert.match(s, /in this order: 4\. Bongeunsa[^;]*; 6\. Yongsan[^;]*; 7\. Seongsu/)
+  assert.doesNotMatch(s, /in this order:[^\n]*5\. Sinsa/, '고른 동네가 근처 목록에 또 나온다')
+})
+
+/** 동네 목록에는 병원·시술 이야기가 들어가지 않는다 — 규칙 3장 1번(의료) */
+test('서울 지시문에 병원·시술 말이 없다', () => {
+  const s = seoulSection({ ...seoul, styles: ['Areas: Gangnam/Apgujeong/Sinsa'] })
+  assert.doesNotMatch(s, /clinic|hospital|surgery|surgical|dermatolog|cosmetic|procedure|medical|병원|피부과|성형/i)
 })
