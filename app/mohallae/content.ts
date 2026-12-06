@@ -396,5 +396,15 @@ export const footer = {
   tagline: "모할래? · what shall we do?",
   place: { ko: "대한민국 서울", en: "Seoul, Korea" },
   faq: { ko: "자주 묻는 것", en: "Questions" },
+  terms: { ko: "이용약관", en: "Terms" },
   privacy: { ko: "개인정보 처리방침", en: "Privacy" },
+  refund: { ko: "취소·환불", en: "Refunds" },
 };
+
+/**
+ * 손님이 메일을 보낼 주소 — 개인정보 처리방침 · 취소·환불 규정이 같이 쓴다.
+ * TODO(출시 전): 새 도메인 메일로 바꾼다 (써니 2026-11-20 "새 도메인 메일로"). 지금은 가짜 주소라 메일이 도착하지 않는다.
+ * 2026-12-06 써니 결정: 예전 환불 화면도 같은 가짜 주소였으니 새 환불 화면을 먼저 올린다.
+ * **결제를 열기 전에는 반드시 진짜 주소로 바꾼다** — 그 전까지 환불 요청 메일은 아무 데도 안 간다.
+ */
+export const CONTACT_EMAIL = "hello@example.com";
