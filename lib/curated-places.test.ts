@@ -1,7 +1,8 @@
 // 실행: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CURATED, curatedFor, curatedSection } from './curated-places.ts'
+import { CURATED, collectedFor, curatedFor, curatedSection } from './curated-places.ts'
+import { COLLECTED } from './collected-places.ts'
 import { buildFreeDraftPrompt, buildFullPlanPrompt } from './prompt.ts'
 import type { FreeItinerary, PlanInput } from './types.ts'
 
@@ -83,4 +84,44 @@ test('식단과 부딪히는 재료를 적어 둔다 (돼지고기·고기 육�
     assert.ok(c.contains?.length, `${c.name} 에 contains 가 없다`)
   }
   assert.match(curatedSection(seoul, draft), /Contains: meat broth, meat dumplings — skip it for anyone/)
+})
+
+/**
+ * 우리가 가 본 곳과 Claude 가 모은 곳은 지시문에서 따로 나간다 (써니 2026-12-06).
+ * 모은 곳을 "우리가 가 봤다"고 쓰면 거짓말이 된다.
+ */
+test('Claude 가 모은 곳은 "우리가 가 본 곳"과 다른 제목으로, 가 봤다고 말하지 않게 나간다', () => {
+  const sinsa = { ...draft, days: [day(1, '가로수길과 압구정', '도산공원', '압구정로데오', '가로수길')] } as unknown as FreeItinerary
+  const p = buildFullPlanPrompt(seoul, sinsa)
+  const ours = p.indexOf('## Places our own team goes to')
+  const theirs = p.indexOf('## Other well-known places on this route (from public sources)')
+  assert.ok(ours >= 0 && theirs > ours, '두 목록이 따로, 우리 것이 먼저 나와야 한다')
+  // 꿉당은 우리 목록에만, 모은 곳은 모은 목록에만
+  assert.ok(p.indexOf('꿉당') > ours && p.indexOf('꿉당') < theirs)
+  assert.ok(p.indexOf('도산공원·도산안창호기념관') > theirs)
+  assert.match(p, /NOT from our own visits — never say or hint that we have been there/)
+  assert.match(p, /use ours first/)
+  // 지나지 않는 강남역 호텔은 안 나간다
+  assert.doesNotMatch(p, /Josun Palace/)
+})
+
+test('우리 장소가 없는 동네여도 모은 곳만 나갈 수 있다', () => {
+  const cheongdam = { ...draft, days: [day(1, 'K-Star Road와 청담', '청담동', '송은')] } as unknown as FreeItinerary
+  assert.deepEqual(curatedFor(seoul, cheongdam), [])
+  assert.ok(collectedFor(seoul, cheongdam).length > 0)
+  const p = buildFullPlanPrompt(seoul, cheongdam)
+  assert.doesNotMatch(p, /## Places our own team goes to/)
+  assert.match(p, /## Other well-known places on this route/)
+  assert.doesNotMatch(p, /use ours first/)
+})
+
+test('모은 곳은 모두 출처가 있고, 병원·의원은 없다', () => {
+  for (const c of COLLECTED) {
+    assert.ok(c.sources?.length, `${c.name} 에 출처가 없다`)
+    assert.match(c.by, /^Claude 수집/)
+    assert.doesNotMatch(`${c.name} ${c.facts}`, /clinic|hospital|surgery|dermatolog|cosmetic|병원|의원|피부과|성형/i)
+  }
+  // 우리 목록과 이름이 겹치지 않는다
+  const ours = new Set(CURATED.map((c) => c.name))
+  for (const c of COLLECTED) assert.ok(!ours.has(c.name), `${c.name} 이 두 목록에 다 있다`)
 })
