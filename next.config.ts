@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
       { source: "/privacy", destination: "/mohallae/privacy", permanent: false },
       { source: "/contact", destination: "/mohallae/contact", permanent: false },
       { source: "/terms", destination: "/mohallae/terms", permanent: false },
+      // 옛 취소·환불 규정(app/refund)은 '전체 일정 하나에 $25' 기준이라 지금 상품과 다르다 — 새 규정으로 보낸다 (써니 2026-11-20 확정).
+      // 옛 이용약관(/terms)과 옛 결제 화면이 /refund 로 걸어 둔 링크도 이걸로 새 규정에 닿는다.
+      { source: "/refund", destination: "/mohallae/refund", permanent: false },
     ];
   },
 };
