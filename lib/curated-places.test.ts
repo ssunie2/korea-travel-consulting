@@ -51,6 +51,18 @@ test('잠실을 지나는 초안이면 몽촌닭갈비가 들어간다', () => {
   assert.deepEqual(curatedFor(seoul, jamsil).map((c) => c.name), ['Mongchon Dakgalbi Jamsil main branch (몽촌닭갈비 잠실본점)'])
 })
 
+/** 중국어·일본어 초안에도 찾는다 — 초안은 손님 언어로 쓰여 '신사'·'sinsa'가 안 나온다 (2026-12-06) */
+test('중국어·일본어 초안이 신사·잠실을 지나도 찾는다', () => {
+  const zh = { ...draft, days: [day(1, '新沙洞林荫道与狎鸥亭', '清潭时尚街', '岛山公园', '新沙洞林荫道')] } as unknown as FreeItinerary
+  assert.deepEqual(curatedFor(seoul, zh).map((c) => c.name.match(/\((.+)\)/)?.[1]), ['꿉당 신사점'])
+  const ja = { ...draft, days: [day(1, '蚕室で過ごす一日', 'ロッテワールドタワー', '石村湖')] } as unknown as FreeItinerary
+  assert.equal(curatedFor(seoul, ja).length, 1)
+  assert.match(curatedFor(seoul, ja)[0].name, /몽촌닭갈비/)
+  // 이대 쪽 梨花女子大学 은 이화동(대학로)이 아니다
+  const ewha = { ...draft, days: [day(1, '新村与梨花女子大学', '梨花女子大学', '新村')] } as unknown as FreeItinerary
+  assert.deepEqual(curatedFor(seoul, ewha), [])
+})
+
 test('초안이 없으면 손님이 적은 동네로 찾고, 아무 데도 안 맞으면 넣지 않는다', () => {
   assert.equal(curatedFor({ styles: ['Areas: Gangnam/Apgujeong/Sinsa'] }).length, 1)
   assert.equal(curatedSection(seoul), '')
