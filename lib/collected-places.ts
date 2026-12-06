@@ -26,6 +26,9 @@ const COEX = ['코엑스', 'coex', '삼성역', '삼성동', 'samseong', '봉은
 const SEOLLEUNG = ['선릉', '선정릉', 'seolleung', '宣陵', '宣靖陵', 'ソンルン']
 const JAMSIL = ['잠실', 'jamsil', '석촌', 'seokchon', '송리단길', 'songnidan', '롯데월드', 'lotte world', '올림픽공원', 'olympic park', '방이', 'bangi',
   '蚕室', '蠶室', '石村', '乐天世界', '樂天世界', 'ロッテワールド', '奥林匹克公园', '奧林匹克公園', 'オリンピック公園', '芳荑']
+const MYEONGDONG = ['명동', 'myeongdong', '을지로', 'euljiro', '충무로', 'chungmuro', '明洞', '乙支路', '忠武路', 'ミョンドン']
+const NAMDAEMUN = ['남대문', 'namdaemun', '회현', 'hoehyeon', '숭례문', '南大门', '南大門', '会贤', '會賢', '崇礼门', '崇禮門']
+const NAMSAN = ['남산', 'namsan', '서울타워', 'seoul tower', '南山', '首尔塔', '首爾塔', 'ソウルタワー']
 const GANGNAM_STATION = ['강남역', 'gangnam station', '江南站', '江南駅', '역삼', 'yeoksam', '驿三', '駅三', '신논현', 'sinnonhyeon', '언주', 'eonju']
 
 const BY = 'Claude 수집 2026-12-06'
@@ -362,5 +365,115 @@ export const COLLECTED: Place[] = [
       + 'lounge — an easy pick for families.',
     by: BY,
     sources: ['https://mom-mom.net/travel/properties/695ba7697c4b817000c92558', 'https://mom-mom.net/momnolja/properties/64f0bcd10e9d8fca1f9133ba'],
+  },
+
+  // ━━ 3차 — 명동·남대문·남산 (2026-12-06) ━━
+  // ── 먹을 곳 ──
+  {
+    name: 'Hadongkwan Myeongdong main branch (하동관 명동본점)',
+    area: 'Myeongdong',
+    near: [...MYEONGDONG],
+    address: '12 Myeongdong 9-gil, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Seoul-style gomtang — a clear Korean-beef soup with sliced beef and rice — served since 1939 and now run by the third generation. '
+      + 'Michelin Bib Gourmand. It closes around 4 pm, or earlier once the day\'s soup runs out, so go for breakfast or lunch. '
+      + 'About 4 minutes from Euljiro 1-ga Station (Line 2).',
+    contains: ['beef', 'offal'],
+    by: BY,
+    sources: ['https://guide.michelin.com/hk/zh_HK/seoul-capital-area/kr-seoul/restaurant/hadongkwan', 'https://www.insight.co.kr/news/546916', 'https://world.nol.com/en/content/pois/27c48f05-7036-498f-a356-42a62cd886e2', 'https://www.siksinhot.com/P/29781'],
+  },
+  {
+    name: 'Huirak Galchi (희락갈치)',
+    area: 'Namdaemun Market (cutlassfish alley)',
+    near: [...NAMDAEMUN],
+    address: '22-6 Namdaemunsijang-gil, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Galchi-jorim — cutlassfish braised in a spicy red sauce — at the best-known of the ten or so fish restaurants in Namdaemun Market\'s '
+      + 'cutlassfish alley, much visited by travellers from abroad; grilled mackerel and mixed grilled fish too. Open 07:00–21:00.',
+    contains: ['fish', 'spicy'],
+    by: BY,
+    sources: ['https://info.koreacharts.com/tour/747813/contents.html', 'https://info.koreacharts.com/tour/748018/contents.html'],
+  },
+  {
+    name: 'Seoryung (서령)',
+    area: 'Hoehyeon (by Namdaemun Market, below Namsan)',
+    near: [...NAMDAEMUN, ...MYEONGDONG],
+    address: '1F, 10 Sowol-ro, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'Pyongyang-style cold noodles of 100% buckwheat, milled in-house and made to order, in a broth of Ganghwa Island Korean beef — '
+      + 'by a couple who have worked with buckwheat for over 20 years. Chosen for the Michelin Bib Gourmand in 2025. Open 11:00–20:50.',
+    contains: ['beef', 'buckwheat'],
+    by: BY,
+    sources: ['https://www.gqkorea.co.kr/2025/03/12/%EC%A3%BC%EB%A7%90%EC%97%94-new-%EB%B9%95-%EA%B5%AC%EB%A5%B4%EB%A7%9D-%EC%8B%9D%EB%8B%B9%EC%9C%BC%EB%A1%9C', 'https://hotplacehunter.co.kr/?p=87726'],
+  },
+  // ── 볼거리 ──
+  {
+    name: 'Namdaemun Market (남대문시장)',
+    area: 'Namdaemun',
+    near: [...NAMDAEMUN],
+    address: 'Namdaemun Market, Jung-gu, Seoul (Hoehyeon Station, Line 4, exit 5)',
+    kind: 'activity',
+    facts: 'Seoul\'s biggest traditional market — about 10,000 shops selling clothes, kitchenware, imported snacks and more — and lately famous '
+      + 'for a viral scarf shop. Street food to try: dumplings, vegetable hotteok, kalguksu, and the cutlassfish alley. Start from Hoehyeon '
+      + 'Station exit 5. Carry some cash — paying by card is not always easy at the stalls.',
+    by: BY,
+    sources: ['https://www.ktriptips.com/kor/shopping/132180', 'https://mediahub.seoul.go.kr/archives/2019924', 'https://biz.heraldcorp.com/article/10925871', 'https://www.trvlogue.com/ko/namdaemun-market-guide'],
+  },
+  {
+    name: 'N Seoul Tower (N서울타워)',
+    area: 'Namsan summit',
+    near: [...NAMSAN],
+    address: 'Summit of Namsan, Yongsan-gu, Seoul',
+    kind: 'activity',
+    facts: 'The tower on top of Namsan (built 1975, N Seoul Tower since 2005). The observatory is open until 22:30 on weekdays and 23:00 at weekends '
+      + '— the city lights at night are the draw; ticketed. Love locks on the terrace at its foot.',
+    by: BY,
+    sources: ['https://cjnews.cj.net/?p=38870', 'https://www.yugacrew.com/crewletter/namsan-night-view', 'https://www.trvlogue.com/ko/seoul-namsan-tower-guide'],
+  },
+  {
+    name: 'Namsan Cable Car (남산케이블카)',
+    area: 'Myeongdong side of Namsan',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: '83 Sopa-ro, Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'Running since 1962: about 3 minutes up to near the summit, then a short walk to N Seoul Tower. Roughly 10:00–23:00. '
+      + 'The station is about 10 minutes uphill from Myeongdong Station exit 3. Queues can reach an hour at weekends, in the evening and in cold snaps.',
+    by: BY,
+    sources: ['https://www.trvlogue.com/ko/namsan-cable-car-guide', 'https://mediahub.seoul.go.kr/archives/162847', 'https://mediahub.seoul.go.kr/archives/2016679'],
+  },
+  {
+    name: 'Namsan North Forest Trail (남산 북측숲길)',
+    area: 'Myeongdong side of Namsan',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: 'From Myeongdong Station exit 3, past the cable car station (Namsan Park entrance 4), Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'A newer forest path that is the quickest way up Namsan on foot: from Myeongdong Station exit 3 past the cable car station to the summit '
+      + 'in about 25–35 minutes, uphill most of the way. A good free alternative when the cable car queue is long.',
+    by: BY,
+    sources: ['https://mediahub.seoul.go.kr/archives/2015205', 'https://mediahub.seoul.go.kr/archives/2016149', 'https://mediahub.seoul.go.kr/archives/2016424'],
+  },
+  {
+    name: 'Namsangol Hanok Village (남산골한옥마을)',
+    area: 'Chungmuro (foot of Namsan)',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: '28 Toegye-ro 34-gil, Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'Five Joseon-era hanok houses moved here and restored, with a traditional garden and pond at the foot of Namsan. Free. '
+      + 'Houses open Tuesday–Sunday 09:00–21:00 (April–October) or 09:00–20:00 (November–March), closed Mondays; the garden is open all day and night. '
+      + 'Chungmuro Station (Lines 3 and 4) exit 3 or 4.',
+    by: BY,
+    sources: ['https://news.seoul.go.kr/culture/archives/66', 'https://mediahub.seoul.go.kr/archives/2008692'],
+  },
+  // ── 묵을 곳 ──
+  {
+    name: 'L7 Myeongdong by LOTTE (L7 명동)',
+    area: 'Myeongdong',
+    near: [...MYEONGDONG, ...NAMSAN],
+    address: '137 Toegye-ro, Jung-gu, Seoul',
+    kind: 'stay',
+    facts: 'Four-star lifestyle hotel at the edge of Myeongdong, right by Myeongdong Station; some rooms look at N Seoul Tower, and the rooftop has an '
+      + 'outdoor foot spa. The rooftop bar is for adults (18+) only. Mid-to-upper price range for the area.',
+    by: BY,
+    sources: ['https://mom-mom.net/travel/properties/64f0bcd40e9d8fca1f9133ef', 'https://www.allurekorea.com/?p=47490', 'https://namu.moe/w/L7%20%EB%AA%85%EB%8F%99', 'https://www.trvlogue.com/ko/l7-myeongdong-hotel-review'],
   },
 ]
