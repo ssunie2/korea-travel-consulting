@@ -9,7 +9,7 @@ import type { Place } from './curated-places.ts'
  * - `facts` 에는 출처에 적힌 사실만 — 맛 평가·가격은 쓰지 않는다. 시간은 자주 바뀌니 확인된 것만, 짧게
  * - 병원·의원은 넣지 않는다 (팀 규칙 3장 1번). 가게에서 받는 것도, 제휴 링크도 없다
  * - **사건·사고·논란으로 보도된 곳은 모으지 않는다** (써니 2026-12-06: "모할래 브랜드 이미지를 깎을 수 없다").
- *   노동·위생·차별·안전사고·바가지 등. 인기가 많아도 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)을 이 이유로 뺐다
+ *   노동·위생·차별·안전사고·바가지 등. 인기가 많아도 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)·남산케이블카(2019 충돌 사고로 7명 부상, 65년 독점 논란 보도)를 이 이유로 뺐다
  * - 확인 기록(출처 링크·확인 날짜·주의할 점)은 Claude 프로젝트 문서 `claude/collected-places.md`
  *
  * 지시문에서는 "우리가 가 본 곳"과 다른 제목으로 나가고, 우리 곳이 같은 자리에 맞으면 우리 곳이 먼저다.
@@ -420,26 +420,17 @@ export const COLLECTED: Place[] = [
     sources: ['https://www.ktriptips.com/kor/shopping/132180', 'https://mediahub.seoul.go.kr/archives/2019924', 'https://biz.heraldcorp.com/article/10925871', 'https://www.trvlogue.com/ko/namdaemun-market-guide'],
   },
   {
-    name: 'N Seoul Tower (N서울타워)',
+    name: 'Namsan Seoul Tower (남산서울타워 · N Seoul Tower)',
     area: 'Namsan summit',
     near: [...NAMSAN],
     address: 'Summit of Namsan, Yongsan-gu, Seoul',
     kind: 'activity',
-    facts: 'The tower on top of Namsan (built 1975, N Seoul Tower since 2005). The observatory is open until 22:30 on weekdays and 23:00 at weekends '
-      + '— the city lights at night are the draw; ticketed. Love locks on the terrace at its foot.',
+    facts: 'The tower on top of Namsan, built in 1975. CLOSED for renovation from January to March 2027 — on a trip in those months do not '
+      + 'plan the observatory; the restaurants and cafés of Seoul Tower Plaza at its base stay open, and the summit and trails are still worth '
+      + 'the walk for the view. Before the closure the observatory (ticketed) was open until 22:30 on weekdays and 23:00 at weekends, the city '
+      + 'lights at night being the draw; hours after it reopens may differ, so tell the traveller to check. The love locks are being removed.',
     by: BY,
-    sources: ['https://cjnews.cj.net/?p=38870', 'https://www.yugacrew.com/crewletter/namsan-night-view', 'https://www.trvlogue.com/ko/seoul-namsan-tower-guide'],
-  },
-  {
-    name: 'Namsan Cable Car (남산케이블카)',
-    area: 'Myeongdong side of Namsan',
-    near: [...NAMSAN, ...MYEONGDONG],
-    address: '83 Sopa-ro, Jung-gu, Seoul',
-    kind: 'activity',
-    facts: 'Running since 1962: about 3 minutes up to near the summit, then a short walk to N Seoul Tower. Roughly 10:00–23:00. '
-      + 'The station is about 10 minutes uphill from Myeongdong Station exit 3. Queues can reach an hour at weekends, in the evening and in cold snaps.',
-    by: BY,
-    sources: ['https://www.trvlogue.com/ko/namsan-cable-car-guide', 'https://mediahub.seoul.go.kr/archives/162847', 'https://mediahub.seoul.go.kr/archives/2016679'],
+    sources: ['https://www.wikitree.co.kr/articles/1180023', 'https://www.ytn.co.kr/_ln/0115_202612040827136520', 'https://www.specialtimes.co.kr/news/articleView.html?idxno=493740', 'https://www.yugacrew.com/crewletter/namsan-night-view'],
   },
   {
     name: 'Namsan North Forest Trail (남산 북측숲길)',
@@ -471,9 +462,10 @@ export const COLLECTED: Place[] = [
     near: [...MYEONGDONG, ...NAMSAN],
     address: '137 Toegye-ro, Jung-gu, Seoul',
     kind: 'stay',
-    facts: 'Four-star lifestyle hotel at the edge of Myeongdong, right by Myeongdong Station; some rooms look at N Seoul Tower, and the rooftop has an '
-      + 'outdoor foot spa. The rooftop bar is for adults (18+) only. Mid-to-upper price range for the area.',
+    facts: 'Four-star lifestyle hotel at the edge of Myeongdong, about a minute from Myeongdong Station (Line 4) exit 9; some rooms look at '
+      + 'Namsan Seoul Tower. Free 24-hour Nespresso lounge for guests. The rooftop outdoor foot spa is free for guests but runs only from '
+      + '1 April to 30 November (closed December–March). The rooftop bar is for adults (18+) only.',
     by: BY,
-    sources: ['https://mom-mom.net/travel/properties/64f0bcd40e9d8fca1f9133ef', 'https://www.allurekorea.com/?p=47490', 'https://namu.moe/w/L7%20%EB%AA%85%EB%8F%99', 'https://www.trvlogue.com/ko/l7-myeongdong-hotel-review'],
+    sources: ['https://www.yeogi.com/domestic-accommodations/7022', 'https://mom-mom.net/travel/properties/64f0bcd40e9d8fca1f9133ef', 'https://www.allurekorea.com/?p=47490', 'https://namu.moe/w/L7%20%EB%AA%85%EB%8F%99', 'https://www.trvlogue.com/ko/l7-myeongdong-hotel-review'],
   },
 ]
