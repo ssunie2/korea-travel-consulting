@@ -18,6 +18,8 @@ type Curated = {
    * 무료 초안에 이 말 중 하나라도 나오면 **그 여행이 이 동네를 지난다**고 본다 (소문자로 비교).
    * 2026-12-05 시험 유료 일정: 명동·경복궁·홍대만 도는 여행에 신사 꿉당·잠실 몽촌이 '먹을 곳'으로 들어갔다.
    * AI 에게 "그 동네 날에만"이라고 써도 안 지켜서, 지나지 않는 동네의 장소는 지시문에 아예 넣지 않는다.
+   * **초안은 손님 언어로 쓰인다** — 중국어·일본어 초안에는 '신사'·'sinsa'가 안 나온다(2026-12-06 발견).
+   * 그래서 한자(간체·번체)·일본어 이름도 같이 적는다. 짧아서 다른 곳과 겹치는 말(梨花 = 이대 쪽도)은 넣지 않는다.
    */
   near: string[]
   address: string
@@ -36,7 +38,8 @@ export const CURATED: Curated[] = [
   {
     name: 'Myeongdong Kyoja main branch (명동교자 본점)',
     area: 'Myeongdong',
-    near: ['명동', 'myeongdong', '남대문', 'namdaemun', '남산', 'namsan', 'n서울타워', 'n seoul tower', '을지로', 'euljiro'],
+    near: ['명동', 'myeongdong', '남대문', 'namdaemun', '남산', 'namsan', 'n서울타워', 'n seoul tower', '을지로', 'euljiro',
+      '明洞', '南大门', '南大門', '南山', '乙支路'],
     address: '29 Myeongdong 10-gil, Jung-gu, Seoul',
     kind: 'restaurant',
     facts: 'Kalguksu (knife-cut noodle soup) and dumplings, family-run since 1966; Michelin Bib Gourmand. '
@@ -49,7 +52,8 @@ export const CURATED: Curated[] = [
   {
     name: 'Ggupdang Sinsa (꿉당 신사점)',
     area: 'Gangnam/Sinsa (near Sinsa Station and Garosu-gil)',
-    near: ['신사', 'sinsa', '가로수길', 'garosu', '압구정', 'apgujeong'],
+    near: ['신사', 'sinsa', '가로수길', 'garosu', '압구정', 'apgujeong',
+      '新沙', '林荫道', '林蔭道', 'カロスキル', '狎鸥亭', '狎鷗亭', '狎鴎亭'],
     address: 'Geumjeong Bldg 1F, 615 Gangnam-daero, Seocho-gu, Seoul',
     kind: 'restaurant',
     facts: 'Aged pork barbecue — pork neck aged 15 days, grilled over binchotan charcoal. '
@@ -60,7 +64,8 @@ export const CURATED: Curated[] = [
   {
     name: 'Mongchon Dakgalbi Jamsil main branch (몽촌닭갈비 잠실본점)',
     area: 'Jamsil (Seokchon Lake, Songnidan-gil)',
-    near: ['잠실', 'jamsil', '석촌', 'seokchon', '송리단길', 'songnidan', '롯데월드', 'lotte world', '올림픽공원', 'olympic park'],
+    near: ['잠실', 'jamsil', '석촌', 'seokchon', '송리단길', 'songnidan', '롯데월드', 'lotte world', '올림픽공원', 'olympic park',
+      '蚕室', '蠶室', '石村', '乐天世界', '樂天世界', 'ロッテワールド', '奥林匹克公园', '奧林匹克公園', 'オリンピック公園'],
     address: 'Units 104–105, 1F, 298 Seokchonhosu-ro, Songpa-gu, Seoul',
     kind: 'restaurant',
     facts: 'Stir-fried chicken (dakgalbi) in a brown herbal marinade instead of the usual red chili sauce; '
@@ -75,7 +80,8 @@ export const CURATED: Curated[] = [
   {
     name: 'Photoism Box Marronnier (포토이즘박스 마로니에점)',
     area: 'Daehak-ro/Hyehwa (by Marronnier Park, next to Naksan Park)',
-    near: ['대학로', 'daehak-ro', 'daehangno', '혜화', 'hyehwa', '마로니에', 'marronnier', '낙산', 'naksan', '이화', 'ihwa'],
+    near: ['대학로', 'daehak-ro', 'daehangno', '혜화', 'hyehwa', '마로니에', 'marronnier', '낙산', 'naksan', '이화', 'ihwa',
+      '大学路', '大學路', '惠化', '恵化', 'マロニエ', '骆山', '駱山', '梨花洞', '梨花壁画', '梨花壁畫'],
     address: '111 Daehak-ro 8ga-gil, Jongno-gu, Seoul',
     kind: 'activity',
     facts: 'Self-service Korean photo booth (no staff) with AI face retouching, and mini-size prints. '
