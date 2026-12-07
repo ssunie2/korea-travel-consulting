@@ -31,6 +31,11 @@ export type Place = {
   contains?: string[]
   /** 같은 브랜드의 다른 지점 — 줄이 길 때 */
   alt?: string
+  /**
+   * 손님에게 건넬 주의·팁 — 강풍 운행 중단·긴 줄·현금만 받는 곳 등 (써니 2026-12-07: 사고가 보도된 곳도 빼지 말고 팁으로).
+   * 할 일만 쓴다. 가게를 탓하는 말은 넣지 않는다
+   */
+  tips?: string
   /** 추천한 사람과 날 (화면에는 안 나간다). Claude 가 모은 곳은 'Claude 수집 날짜' */
   by: string
   /** Claude 가 모은 곳: 사실을 확인한 출처 링크 (화면·지시문에는 안 나간다) */
@@ -122,6 +127,7 @@ function render(places: Place[]): string {
     `  ${c.facts}`,
     c.contains?.length ? `  Contains: ${c.contains.join(', ')} — skip it for anyone whose dietary needs rule this out.` : '',
     c.alt ? `  If the queue is long: ${c.alt}.` : '',
+    c.tips ? `  Tip to pass on: ${c.tips}` : '',
   ].filter(Boolean).join('\n')).join('\n')
 }
 
@@ -130,7 +136,8 @@ their styles, budget, dietary needs and AVOID) — as a stop, or as one of the 5
 or 5 places to stay. Never move a day to fit one in.
 Describe them ONLY with the facts written here: no prices, no ingredients, flavours or menu items of
 your own. For priceLevel write a price band in words (e.g. "budget", "mid-range"), never a number.
-Never say we book or arrange anything there — tell them how to do it themselves.`
+Never say we book or arrange anything there — tell them how to do it themselves.
+When a place has a "Tip to pass on", give that tip with it in plain words — what to do, never blaming anyone.`
 
 /**
  * 유료 일정 지시문에 넣는 부분. 서울이 아니거나 지나는 동네의 장소가 없으면 빈 글자.

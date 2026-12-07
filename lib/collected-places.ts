@@ -8,8 +8,11 @@ import type { Place } from './curated-places.ts'
  * - 지점·도로명 주소를 공식 출처(미쉐린 가이드·공식 사이트·서울/구청 관광 페이지)나 지도로 확인한 곳만
  * - `facts` 에는 출처에 적힌 사실만 — 맛 평가·가격은 쓰지 않는다. 시간은 자주 바뀌니 확인된 것만, 짧게
  * - 병원·의원은 넣지 않는다 (팀 규칙 3장 1번). 가게에서 받는 것도, 제휴 링크도 없다
- * - **사건·사고·논란으로 보도된 곳은 모으지 않는다** (써니 2026-12-06: "모할래 브랜드 이미지를 깎을 수 없다").
- *   노동·위생·차별·안전사고·바가지 등. 인기가 많아도 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)·남산케이블카(2019 충돌 사고로 7명 부상, 65년 독점 논란 보도)를 이 이유로 뺐다
+ * - 사건·사고·논란 보도는 **두 가지로 나눈다** (써니 2026-12-06 "브랜드 이미지를 깎을 수 없다" → 2026-12-07 고침)
+ *   - **여행자가 겪는 일**(안전사고·강풍 운행 중단·긴 줄·바가지·휴관)은 빼지 않는다. `facts` 에 주의·팁으로 적는다 —
+ *     할 일만 쓰고 가게를 탓하지 않는다. "케이블카 사고를 따지면 엘리베이터·놀이기구도 다 빠진다"(써니)
+ *   - **가게가 저지른 일**(노동 문제·폭행·차별·위생 위반 처분)은 여행자에게 줄 팁이 없다. 넣으면 "논란 가게를 추천한 것"만
+ *     남으니 계속 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)
  * - 확인 기록(출처 링크·확인 날짜·주의할 점)은 Claude 프로젝트 문서 `claude/collected-places.md`
  *
  * 지시문에서는 "우리가 가 본 곳"과 다른 제목으로 나가고, 우리 곳이 같은 자리에 맞으면 우리 곳이 먼저다.
@@ -431,6 +434,20 @@ export const COLLECTED: Place[] = [
       + 'lights at night being the draw; hours after it reopens may differ, so tell the traveller to check. The love locks are being removed.',
     by: BY,
     sources: ['https://www.wikitree.co.kr/articles/1180023', 'https://www.ytn.co.kr/_ln/0115_202612040827136520', 'https://www.specialtimes.co.kr/news/articleView.html?idxno=493740', 'https://www.yugacrew.com/crewletter/namsan-night-view'],
+  },
+  {
+    name: 'Namsan Cable Car (남산케이블카)',
+    area: 'Myeongdong side of Namsan',
+    near: [...NAMSAN, ...MYEONGDONG],
+    address: '83 Sopa-ro, Jung-gu, Seoul',
+    kind: 'activity',
+    facts: 'Running since 1962: about 3 minutes up to near the summit, then a short walk to the tower. Roughly 10:00–23:00. '
+      + 'The station is about 10 minutes uphill from Myeongdong Station exit 3. '
+      + 'From January to March 2027 the tower at the top is closed for renovation (the summit, trails and the cafés at its base stay open).',
+    tips: 'it stops when the wind reaches 9 m/s, and queues often run 1–2 hours at weekends and in peak season — go early, or walk up the '
+      + 'Namsan North Forest Trail instead; with a wheelchair or pushchair the station is about 850 m and seven road crossings from Myeongdong Station.',
+    by: BY,
+    sources: ['https://news.seoul.go.kr/traffic/archives/10490', 'https://www.mt.co.kr/policy/2026/08/17/2026081711331318867', 'https://www.trvlogue.com/ko/namsan-cable-car-guide', 'https://mediahub.seoul.go.kr/archives/2016679'],
   },
   {
     name: 'Namsan North Forest Trail (남산 북측숲길)',
