@@ -1,7 +1,7 @@
 // 실행: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SEOUL_AREAS, closedClashes, closedLines, pickedAreas, seoulSection, weekdays } from './seoul-picks.ts'
+import { SEOUL_AREAS, clashNote, closedClashes, closedLines, pickedAreas, seoulSection, weekdays } from './seoul-picks.ts'
 import { buildFreeDraftPrompt } from './prompt.ts'
 import type { FreeItinerary, PlanInput } from './types.ts'
 
@@ -101,6 +101,41 @@ test('만든 초안에서 쉬는 날의 궁궐을 찾는다 (네 언어 이름)'
   assert.deepEqual(closedClashes(ok, input), [])
   // 서울이 아니면 보지 않는다
   assert.deepEqual(closedClashes(draft, { ...input, destinations: ['Busan'] }), [])
+})
+
+/**
+ * N서울타워 2027년 1~3월 리뉴얼 휴관 (YTN 2026-12-03 발표). 요일 쉬는 날처럼 날마다 적고, 만든 뒤에도 본다.
+ * 3월 30일 출발 4일이면 앞 이틀만 닫힘 — 날짜 경계를 코드가 세는지 본다.
+ */
+test('서울타워 휴관(2027년 1~3월)을 날짜로 적고, 만든 초안에서도 찾는다', () => {
+  const lines = closedLines({ startDate: '2027-03-30', durationDays: 4 })
+  assert.match(lines, /Day 1 \(Tue\): N Seoul Tower is CLOSED — under renovation/)
+  assert.match(lines, /Day 2 \(Wed\): N Seoul Tower is CLOSED/)
+  assert.doesNotMatch(lines, /Day 3 \(Thu\): N Seoul Tower/)
+  // 휴관 전(12월 말)에는 줄이 없다
+  assert.doesNotMatch(closedLines({ startDate: '2026-12-28', durationDays: 4 }), /Seoul Tower/)
+
+  const day = (dayNumber: number, ...names: string[]) => ({ dayNumber, theme: '', activities: names.map((name) => ({ time: '', name, note: '' })) })
+  const input = { startDate: '2027-01-14', destinations: ['Seoul'] } // 목요일
+  const draft = { days: [day(1, '남대문 시장', '명동 거리', 'N서울타워 야경')] } as unknown as FreeItinerary
+  assert.deepEqual(closedClashes(draft, input), [{ dayNumber: 1, place: 'N Seoul Tower', weekday: 'Thu', renovation: true }])
+  assert.equal(closedClashes({ days: [day(1, '首尔塔')] } as unknown as FreeItinerary, input).length, 1)
+  // 아래층 플라자 식당·카페는 연다 — 걸지 않는다
+  assert.deepEqual(closedClashes({ days: [day(1, 'Seoul Tower Plaza café')] } as unknown as FreeItinerary, input), [])
+  // 다시 만들 때의 말은 '다른 날로 옮겨라'가 아니라 '근처 다른 곳으로 바꿔라'
+  assert.match(clashNote(closedClashes(draft, input)), /closed for renovation[\s\S]*replace it with an open place nearby/)
+})
+
+/**
+ * 사고·바가지·긴 줄이 보도된 곳은 빼지 않고 팁으로 알려 준다 (써니 2026-12-07).
+ */
+test('케이블카·광장시장은 빼지 않고 주의·팁이 같이 간다', () => {
+  const p = seoulSection(seoul)
+  assert.match(p, /Namsan cable car → N Seoul Tower/)
+  assert.match(p, /Tips: the Namsan cable car stops in strong wind/)
+  assert.match(p, /Gwangjang Market/)
+  assert.match(p, /Tips: at Gwangjang Market check the price and the portion.*carry cash/)
+  assert.match(p, /never name or blame a particular shop or stall/)
 })
 
 /**
