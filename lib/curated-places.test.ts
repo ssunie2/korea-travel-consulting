@@ -125,3 +125,18 @@ test('모은 곳은 모두 출처가 있고, 병원·의원은 없다', () => {
   const ours = new Set(CURATED.map((c) => c.name))
   for (const c of COLLECTED) assert.ok(!ours.has(c.name), `${c.name} 이 두 목록에 다 있다`)
 })
+
+/**
+ * 사고·긴 줄이 보도된 곳도 빼지 않고 팁으로 (써니 2026-12-07) — 케이블카가 팁과 함께 나가는지.
+ * 가게가 저지른 일(노동·폭행)이 보도된 곳은 계속 빠져 있는지도 본다.
+ */
+test('남산 케이블카는 주의·팁과 함께 나가고, 가게 행실 논란이 있던 곳은 없다', () => {
+  const p = buildFullPlanPrompt(seoul, draft)
+  assert.match(p, /Namsan Cable Car/)
+  assert.match(p, /Tip to pass on: it stops when the wind reaches 9 m\/s/)
+  assert.match(p, /give that tip with it in plain words/)
+  // N서울타워 2027년 1–3월 휴관이 적혀 있다
+  assert.match(p, /closed for renovation from January to March 2027|CLOSED for renovation from January to March 2027/)
+  const names = COLLECTED.map((c) => c.name).join(' ')
+  assert.doesNotMatch(names, /London Bagel|런던베이글|Pro Soy|프로간장게장/)
+})
