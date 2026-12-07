@@ -36,6 +36,11 @@ type Area = {
   flow: string[]
   /** 그 동네가 가장 좋은 때·쉬는 날. 무료 초안의 시간표가 말이 되게 */
   timing: string
+  /**
+   * 손님에게 그대로 건넬 주의·팁 (써니 2026-12-07). 사고·바가지·긴 줄이 보도된 곳은 **빼지 않고** 여기서 미리 알려 준다.
+   * 할 일만 쓴다 — 가게 이름을 대거나 탓하지 않는다. 가게가 저지른 일(노동·폭행 등)은 팁으로 돌릴 게 없으니 애초에 넣지 않는다.
+   */
+  tips?: string
 }
 
 export const SEOUL_AREAS: Area[] = [
@@ -44,6 +49,12 @@ export const SEOUL_AREAS: Area[] = [
     why: 'Jung-gu gets the most foreign visits in Seoul (about 23%); Myeongdong is the busiest single spot and over half the crowd at N Seoul Tower is foreign',
     flow: ['Namdaemun Market', 'Myeongdong', 'Namsan cable car', 'N Seoul Tower'],
     timing: 'markets by day, Myeongdong street food from late afternoon, the tower at sunset or after dark',
+    // 케이블카: 풍속 9m/s 이상 운행 중단 (서울시 https://news.seoul.go.kr/traffic/archives/10490),
+    // 주말·성수기 1~2시간 대기, 명동역→승강장 846m·교차로 7곳 (머니투데이 2026-08 https://www.mt.co.kr/policy/2026/08/17/2026081711331318867),
+    // 북측숲길 명동역 3번 출구→정상 25~35분 (https://mediahub.seoul.go.kr/archives/2016149)
+    tips: 'the Namsan cable car stops in strong wind (9 m/s or more) and queues often run 1–2 hours at weekends and in peak season — '
+      + 'go early, or walk up the Namsan North Forest Trail from Myeongdong Station exit 3 (about 25–35 minutes, uphill) or take a Namsan '
+      + 'circular bus; with a wheelchair or pushchair the cable car station is about 850 m and seven road crossings from Myeongdong Station',
   },
   {
     name: 'Gyeongbokgung · Bukchon · Changdeokgung',
@@ -86,6 +97,9 @@ export const SEOUL_AREAS: Area[] = [
     why: 'DDP is the fastest-growing big sight (+12%); Gwangjang Market and Naksan Park grew about 10%',
     flow: ['Naksan Park and the city wall', 'Dongdaemun Design Plaza (DDP)', 'Gwangjang Market'],
     timing: 'Naksan Park in daylight, DDP lit up after dark, Gwangjang for an early dinner',
+    // 광장시장: 메뉴판 가격 옆 정량 표시제 (서울시 2023 https://mediahub.seoul.go.kr/archives/2009699),
+    // 2026-04에도 카드 안 받고 현금·계좌이체만, 중량 표시 없는 노점 보도 (https://news.tf.co.kr/read/life/2317253.htm)
+    tips: 'at Gwangjang Market check the price and the portion on the stall\'s menu before you order, and carry cash — many stalls take only cash or a bank transfer',
   },
   {
     name: 'Yeouido · Han River',
@@ -115,7 +129,7 @@ export function seoulSection(input: PlanInput): string {
   if (!goesToSeoul(input)) return ''
 
   const areas = SEOUL_AREAS.map((a, i) =>
-    `${i + 1}. ${a.name}\n   Why: ${a.why}.\n   Flow: ${a.flow.join(' → ')}\n   Timing: ${a.timing}.`,
+    `${i + 1}. ${a.name}\n   Why: ${a.why}.\n   Flow: ${a.flow.join(' → ')}\n   Timing: ${a.timing}.${a.tips ? `\n   Tips: ${a.tips}.` : ''}`,
   ).join('\n')
 
   // 처음인지 다시 오는지는 **코드가 갈라서** 한 줄만 준다. 두 규칙을 다 주고 AI 에게 고르라 하면 섞어 쓴다.
@@ -151,7 +165,11 @@ How to use this:
 ${who}
 - One area per day — two only if they touch. Take the day's 3 stops from that area's Flow, in that
   order or reversed, so every "travel" is a walk or a short ride. Never cross the Han River and back in one day.
-- Put each stop at the time in its Timing line. Never put a palace on its closed weekday (see the list above).
+- Put each stop at the time in its Timing line. Never put a palace on its closed weekday, or any place on a day
+  it is closed (see the list above).
+- When you use a stop that has a "Tips" line, pass that tip on as the stop's local tip, in your own plain words.
+  Keep it practical — what to do — and never name or blame a particular shop or stall. The numbers in a Tips line
+  may be passed on; the visitor-data numbers may not.
 - If they want to avoid crowds, ${picked.length ? 'keep their areas but use the quiet hours (palaces at opening).' : `keep areas 1 and 2 for a first-timer but use the quiet hours
   (palaces at opening), or swap in a rising place.`}
 - These numbers are for you. Never quote them, and never describe a place by its data —
@@ -188,6 +206,33 @@ const CLOSED: { place: string; names: RegExp; weekday: number }[] = [
 ]
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
+/**
+ * 날짜로 닫는 곳 — 공사·휴관. 요일 쉬는 날과 똑같이 날마다 적고, 만든 뒤에도 본다.
+ * - N서울타워(YTN서울타워): 2027년 1~3월 리뉴얼 휴관 (YTN 2026-12-03 발표). 정확한 날짜는 아직 없어 1/1~3/31 로 잡았다.
+ *   아래층 서울타워플라자 식당·카페는 연다 — 그래서 '플라자'가 붙은 이름은 걸지 않는다. **다시 열면 이 줄을 지운다.**
+ *   https://www.wikitree.co.kr/articles/1180023 · https://www.ytn.co.kr/_ln/0115_202612040827136520
+ */
+const CLOSED_DATES: { place: string; names: RegExp; from: string; to: string; why: string }[] = [
+  {
+    place: 'N Seoul Tower',
+    names: /(?:서울타워|남산타워|seoul tower|namsan tower|首[尔爾]塔|南山塔|ソウルタワー|南山タワー)(?!\s*(?:플라자|plaza))/i,
+    from: '2027-01-01',
+    to: '2027-03-31',
+    why: 'under renovation from January to March 2027 (the cafés and restaurants at its base stay open); end the day on Namsan\'s trails or summit instead',
+  },
+]
+
+/** 며칠째의 날짜 'YYYY-MM-DD'. 날짜가 이상하면 null */
+function dateOf(startDate: string, dayNumber: number): string | null {
+  const d = new Date(`${startDate}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return null
+  d.setUTCDate(d.getUTCDate() + dayNumber - 1)
+  return d.toISOString().slice(0, 10)
+}
+
+/** 그날 날짜로 닫는 곳 */
+const closedOnDate = (date: string | null) => (date ? CLOSED_DATES.filter((c) => c.from <= date && date <= c.to) : [])
+
 /** 며칠째가 무슨 요일인지 (0 = 일요일). 날짜가 이상하면 null */
 function weekdayOf(startDate: string, dayNumber: number): number | null {
   const d = new Date(`${startDate}T00:00:00Z`)
@@ -204,6 +249,9 @@ export function closedLines(input: Pick<PlanInput, 'startDate' | 'durationDays'>
     if (wd === null) continue
     const shut = CLOSED.filter((c) => c.weekday === wd).map((c) => c.place)
     if (shut.length) lines.push(`- Day ${day} (${DAY_NAMES[wd]}): ${shut.join(' and ')} ${shut.length > 1 ? 'are' : 'is'} CLOSED. Do not put ${shut.length > 1 ? 'them' : 'it'} on Day ${day}.`)
+    for (const c of closedOnDate(dateOf(input.startDate, day))) {
+      lines.push(`- Day ${day} (${DAY_NAMES[wd]}): ${c.place} is CLOSED — ${c.why}. Do not put it on Day ${day}.`)
+    }
   }
   return lines.length ? `Closed on this trip — follow exactly:\n${lines.join('\n')}\n` : ''
 }
@@ -214,13 +262,18 @@ export function closedLines(input: Pick<PlanInput, 'startDate' | 'durationDays'>
  */
 export function closedClashes(itinerary: Pick<FreeItinerary, 'days'>, input: Pick<PlanInput, 'startDate' | 'destinations'>) {
   if (!goesToSeoul(input)) return []
-  const out: { dayNumber: number; place: string; weekday: string }[] = []
+  const out: { dayNumber: number; place: string; weekday: string; renovation?: true }[] = []
   for (const day of itinerary.days ?? []) {
     const wd = weekdayOf(input.startDate, day.dayNumber)
     if (wd === null) continue
     for (const c of CLOSED) {
       if (c.weekday === wd && day.activities?.some((a) => c.names.test(a.name))) {
         out.push({ dayNumber: day.dayNumber, place: c.place, weekday: DAY_NAMES[wd] })
+      }
+    }
+    for (const c of closedOnDate(dateOf(input.startDate, day.dayNumber))) {
+      if (day.activities?.some((a) => c.names.test(a.name))) {
+        out.push({ dayNumber: day.dayNumber, place: c.place, weekday: DAY_NAMES[wd], renovation: true })
       }
     }
   }
@@ -230,8 +283,9 @@ export function closedClashes(itinerary: Pick<FreeItinerary, 'days'>, input: Pic
 /** 다시 만들 때 지시문 끝에 붙이는 말 */
 export function clashNote(clashes: ReturnType<typeof closedClashes>): string {
   return `\n\nIMPORTANT — your last draft broke the closed days: ${clashes
-    .map((c) => `${c.place} on Day ${c.dayNumber} (${c.weekday}), when it is closed`)
-    .join('; ')}. Move each to a day it is open. Keep everything else as good as before.`
+    .map((c) => `${c.place} on Day ${c.dayNumber} (${c.weekday}), when it is closed${c.renovation ? ' for renovation' : ''}`)
+    .join('; ')}. Move each to a day it is open — or, if it is closed for renovation, replace it with an open place nearby.
+Keep everything else as good as before.`
 }
 
 /**
