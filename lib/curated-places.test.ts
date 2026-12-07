@@ -140,3 +140,23 @@ test('남산 케이블카는 주의·팁과 함께 나가고, 가게 행실 논�
   const names = COLLECTED.map((c) => c.name).join(' ')
   assert.doesNotMatch(names, /London Bagel|런던베이글|Pro Soy|프로간장게장/)
 })
+
+/**
+ * 가성비 (써니 2026-12-08: "4·5성급만 말고 가성비 좋은 곳도") — 가격대가 지시문에 나가고,
+ * 강남·잠실·명동마다 budget 숙소가 하나 이상 있는지.
+ */
+test('가격대가 지시문에 나가고, 강남·잠실·명동마다 가성비 숙소가 있다', () => {
+  const p = buildFullPlanPrompt(seoul, draft) // 명동·남산을 지나는 여행
+  assert.match(p, /Price band: budget/)
+  assert.match(p, /include it among the places to stay/)
+  assert.match(p, /Sotetsu Fresa Inn/)
+  const budgetStay = (...words: string[]) =>
+    COLLECTED.filter((c) => c.kind === 'stay' && c.price === 'budget' && words.some((w) => c.near.includes(w)))
+  assert.ok(budgetStay('강남역', '신사').length >= 1, '강남 쪽 가성비 숙소가 없다')
+  assert.ok(budgetStay('잠실').length >= 1, '잠실 가성비 숙소가 없다')
+  assert.ok(budgetStay('명동').length >= 1, '명동 가성비 숙소가 없다')
+  // 가격대는 정해진 말만
+  for (const c of [...CURATED, ...COLLECTED]) {
+    if (c.price) assert.match(c.price, /^(free|budget|mid|high)$/)
+  }
+})
