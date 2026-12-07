@@ -12,7 +12,8 @@ import type { Place } from './curated-places.ts'
  *   - **여행자가 겪는 일**(안전사고·강풍 운행 중단·긴 줄·바가지·휴관)은 빼지 않는다. `facts` 에 주의·팁으로 적는다 —
  *     할 일만 쓰고 가게를 탓하지 않는다. "케이블카 사고를 따지면 엘리베이터·놀이기구도 다 빠진다"(써니)
  *   - **가게가 저지른 일**(노동 문제·폭행·차별·위생 위반 처분)은 여행자에게 줄 팁이 없다. 넣으면 "논란 가게를 추천한 것"만
- *     남으니 계속 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)
+ *     남으니 계속 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)·
+ *     필동면옥(2023–25 식품위생법 위반 미쉐린 식당 17곳 명단, 2026-08 보도 — 내용 미상이라 써니 판단 전까지 뺌)
  * - 확인 기록(출처 링크·확인 날짜·주의할 점)은 Claude 프로젝트 문서 `claude/collected-places.md`
  *
  * 지시문에서는 "우리가 가 본 곳"과 다른 제목으로 나가고, 우리 곳이 같은 자리에 맞으면 우리 곳이 먼저다.
@@ -120,6 +121,7 @@ export const COLLECTED: Place[] = [
     facts: 'Free contemporary art space in a building by the Swiss architects Herzog & de Meuron. '
       + 'Entry is free but must be booked in advance (Naver booking); Monday–Saturday 11:00–18:30, closed Sundays and '
       + 'public holidays, and closed between exhibitions — tell them to check songeun.or.kr before going.',
+    price: 'free',
     by: BY,
     sources: ['https://songeun.stibee.com/p/34', 'https://www.gangnam.go.kr/office/gfac/board/gfac_artcube_02/514/view.do?mid=gfac_artcube_02', 'https://heypop.kr/?p=112766'],
   },
@@ -132,6 +134,7 @@ export const COLLECTED: Place[] = [
     facts: 'About 1 km of Apgujeong-ro lined with 1.5 m "GangnamDol" art-toy statues of K-pop groups (17 of them, plus one 3 m statue). '
       + 'Free and open any time; about 30 minutes to see them all. The statues show the groups of when the road was made, '
       + 'not today\'s line-up.',
+    price: 'free',
     by: BY,
     sources: ['https://www.gangnam.go.kr/board/article/2743/view.do?mid=ID01_05013', 'https://koreatodo.com/k-star-road-gangnamdo', 'https://thesoulofseoul.net/explore-k-star-road-in-gangnam-where-to-see-bts-exo-and-more-in-seoul/'],
   },
@@ -143,6 +146,7 @@ export const COLLECTED: Place[] = [
     kind: 'activity',
     facts: 'Riverside park along the south bank between Yeongdong and Banpo bridges, with a long bike path. '
       + 'About 17 minutes\' walk from Sinsa Station exit 5 — good for a sunset walk.',
+    price: 'free',
     by: BY,
     sources: ['https://hangang.seoul.go.kr/archives/46678', 'https://mediahub.seoul.go.kr/archives/2007395'],
   },
@@ -155,6 +159,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Hyatt luxury hotel with 241 rooms, connected directly to Apgujeong Station (Line 3); interiors inspired by '
       + 'Korean bojagi wrapping cloth; indoor pool. Walkable to Garosu-gil and Apgujeong Rodeo.',
+    price: 'high',
     by: BY,
     sources: ['https://www.hospitalitynet.org/announcement/41003607/andaz-seoul-gangnam---%EC%95%88%EB%8B%A4%EC%A6%88-%EC%84%9C%EC%9A%B8-%EA%B0%95%EB%82%A8.html', 'https://www.hotelscombined.co.kr/Hotel/Andaz_Seoul_Gangnam.htm'],
   },
@@ -166,6 +171,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Luxury hotel with 254 rooms on Teheran-ro, near Yeoksam Station and one stop from Gangnam Station (Line 2); '
       + 'skyline views from the rooms.',
+    price: 'high',
     by: BY,
     sources: ['https://info.koreacharts.com/tour/2783723/contents.html', 'https://guide.michelin.com/en/hotels-stays/seoul/josun-palace-a-luxury-collection-hotel-seoul-12550'],
   },
@@ -177,6 +183,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Mid-range design hotel about 3 minutes\' walk from Eonju Station (Line 9), within reach of Sinnonhyeon and Gangnam stations; '
       + 'some rooms take pets; rooftop bar.',
+    price: 'mid',
     by: BY,
     sources: ['https://www.booking.com/hotel/kr/cappuccino.en-gb.html', 'https://thecalmchronicle.com/hotel-cappuccino-a-trendy-instagrammable-hotel-in-gangnam/', 'https://mom-mom.net/travel/properties/64f80baaacd3f742aa51a650'],
   },
@@ -219,6 +226,7 @@ export const COLLECTED: Place[] = [
       + 'Ballpark food to take away — jokbal (braised pork trotters), fried chicken, dumplings, tteokbokki — and snacks such as '
       + 'kkwabaegi (twisted doughnuts). Liveliest on baseball nights; each stall keeps its own hours.',
     contains: ['pork'],
+    price: 'budget',
     by: BY,
     sources: ['https://mediahub.seoul.go.kr/archives/1215221', 'https://bofuregi.blogspot.com/2024/08/jamsil-saemaul-traditional-market-in-seoul-and-nearby-attractions.html'],
   },
@@ -231,6 +239,7 @@ export const COLLECTED: Place[] = [
     kind: 'activity',
     facts: 'A thousand-year-old Buddhist temple across the road from COEX, right outside Bongeunsa Station (Line 9) exit 1. Free to enter. '
       + 'Short temple-experience programmes for visitors (tea meditation, a temple walk) run on set days — times change, so check first.',
+    price: 'free',
     by: BY,
     sources: ['https://www.trvlogue.com/ko/seoul-bongeunsa-temple-guide', 'https://mediahub.seoul.go.kr/archives/2019030', 'https://www.reportera.co.kr/travel/bongeunsa-temple-seoul-city/'],
   },
@@ -242,6 +251,7 @@ export const COLLECTED: Place[] = [
     kind: 'activity',
     facts: 'A free, open library in the middle of COEX Mall with 13 m-high bookshelves and hundreds of magazines, many from abroad. '
       + 'Open every day 10:30–22:00. Linked underground to Samseong Station (Line 2) and Bongeunsa Station (Line 9, exit 7).',
+    price: 'free',
     by: BY,
     sources: ['https://www.yugacrew.com/crewletter/starfield-lib', 'https://seoulstart.com/places/starfield-library', 'https://mediahub.seoul.go.kr/archives/1094120'],
   },
@@ -298,6 +308,7 @@ export const COLLECTED: Place[] = [
     facts: 'Two lakes, east and west, with a 2.5 km walking loop (about an hour all round) between Lotte World Tower and Lotte World\'s '
       + 'Magic Island. About 1,100 cherry trees make it one of Seoul\'s best cherry-blossom walks in early April, and it is lit up at night. '
       + 'About 10 minutes\' walk from Jamsil Station.',
+    price: 'free',
     by: BY,
     sources: ['https://mediahub.seoul.go.kr/archives/2002147', 'https://mediahub.seoul.go.kr/archives/2007461', 'https://www.fnnews.com/news/202503251049417041', 'https://mediahub.seoul.go.kr/archives/2014140'],
   },
@@ -310,6 +321,7 @@ export const COLLECTED: Place[] = [
     facts: 'A huge park built for the 1988 Seoul Olympics around the old Mongchon earthen fortress. Free; open 05:00–22:00. '
       + 'Best-known sights: the World Peace Gate and the "Lone Tree" standing alone on a wide lawn — the park has many gates, so head for '
       + 'the one nearest what you want to see. Mongchontoseong Station (Line 8) exit 1, or Olympic Park Station (Lines 5 and 9) exit 3.',
+    price: 'free',
     by: BY,
     sources: ['https://mediahub.seoul.go.kr/archives/2006843', 'https://mediahub.seoul.go.kr/archives/2004074', 'https://mediahub.seoul.go.kr/archives/2003145'],
   },
@@ -333,6 +345,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Luxury hotel high in Lotte World Tower — 235 rooms on floors 87–101, looking over the Han River and Seokchon Lake. '
       + 'The guest lounge does not admit children under 13.',
+    price: 'high',
     by: BY,
     sources: ['https://www.lottehotel.com/cms/asset/2025/03/13/23403/7270-brochure-LTSG.pdf', 'https://www.stayfolio.com/findstay/signiel-seoul?adult_cnt=2'],
   },
@@ -344,6 +357,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Luxury hotel opposite COEX, about a minute from Samseong Station exit 1 (Line 2); 185 rooms with floor-to-ceiling windows '
       + 'and an indoor pool on a top floor. Staff can help in English, Chinese and Japanese.',
+    price: 'high',
     by: BY,
     sources: ['https://www.hyatt.com/park-hyatt/ko-KR/selph-park-hyatt-seoul/faqs', 'https://www.hyatt.com/park-hyatt/ko-KR/selph-park-hyatt-seoul', 'https://www.stayfolio.com/findstay/park-hyatt-seoul'],
   },
@@ -355,6 +369,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Four-star lifestyle hotel a few minutes from Seolleung Station exit 10 (Line 2), next to the Seolleung and Jeongneung royal tombs; '
       + 'kiosk check-in and a guest terrace with a foot spa. Mid-range for the area.',
+    price: 'mid',
     by: BY,
     sources: ['https://www.hotelscombined.co.kr/Hotel/L7_Gangnam.htm?a_aid=108340', 'https://www.ktriptips.com/kor/stay/2548198', 'https://mom-mom.net/travel/properties/64f0bcdd0e9d8fca1f913491'],
   },
@@ -366,6 +381,7 @@ export const COLLECTED: Place[] = [
     kind: 'stay',
     facts: 'Hotel inside the Lotte World complex at Jamsil Station, with a door straight into Lotte World Adventure; indoor pool and a kids\' '
       + 'lounge — an easy pick for families.',
+    price: 'high',
     by: BY,
     sources: ['https://mom-mom.net/travel/properties/695ba7697c4b817000c92558', 'https://mom-mom.net/momnolja/properties/64f0bcd10e9d8fca1f9133ba'],
   },
@@ -457,6 +473,7 @@ export const COLLECTED: Place[] = [
     kind: 'activity',
     facts: 'A newer forest path that is the quickest way up Namsan on foot: from Myeongdong Station exit 3 past the cable car station to the summit '
       + 'in about 25–35 minutes, uphill most of the way. A good free alternative when the cable car queue is long.',
+    price: 'free',
     by: BY,
     sources: ['https://mediahub.seoul.go.kr/archives/2015205', 'https://mediahub.seoul.go.kr/archives/2016149', 'https://mediahub.seoul.go.kr/archives/2016424'],
   },
@@ -469,6 +486,7 @@ export const COLLECTED: Place[] = [
     facts: 'Five Joseon-era hanok houses moved here and restored, with a traditional garden and pond at the foot of Namsan. Free. '
       + 'Houses open Tuesday–Sunday 09:00–21:00 (April–October) or 09:00–20:00 (November–March), closed Mondays; the garden is open all day and night. '
       + 'Chungmuro Station (Lines 3 and 4) exit 3 or 4.',
+    price: 'free',
     by: BY,
     sources: ['https://news.seoul.go.kr/culture/archives/66', 'https://mediahub.seoul.go.kr/archives/2008692'],
   },
@@ -482,7 +500,110 @@ export const COLLECTED: Place[] = [
     facts: 'Four-star lifestyle hotel at the edge of Myeongdong, about a minute from Myeongdong Station (Line 4) exit 9; some rooms look at '
       + 'Namsan Seoul Tower. Free 24-hour Nespresso lounge for guests. The rooftop outdoor foot spa is free for guests but runs only from '
       + '1 April to 30 November (closed December–March). The rooftop bar is for adults (18+) only.',
+    price: 'mid',
     by: BY,
     sources: ['https://www.yeogi.com/domestic-accommodations/7022', 'https://mom-mom.net/travel/properties/64f0bcd40e9d8fca1f9133ef', 'https://www.allurekorea.com/?p=47490', 'https://namu.moe/w/L7%20%EB%AA%85%EB%8F%99', 'https://www.trvlogue.com/ko/l7-myeongdong-hotel-review'],
+  },
+
+  // ━━ 4차 — 가성비 (강남·잠실·명동, 2026-12-08) ━━
+  // 써니: "4·5성급만 말고 가성비 좋은 곳도. 평이 좋아야 한다. 담배 쩐내 나는 모텔 말고, 에어비앤비 같은 느낌·게스트하우스도 좋다"
+  // 숙소 기준: 예약 사이트 평점 8.5/10 이상 + 후기 많음, 전 객실 금연(또는 후기에 냄새 얘기 없음), 모텔 구조 아님.
+  // 점수·후기 수·뺀 곳은 프로젝트 문서 claude/collected-places.md 에 (점수는 바뀌니 여기엔 안 적는다)
+  // ── 묵을 곳 ──
+  {
+    name: 'Toyoko Inn Seoul Gangnam (토요코인 서울강남)',
+    area: 'Gangnam Station',
+    near: [...GANGNAM_STATION],
+    address: '323 Gangnam-daero, Seocho-gu, Seoul',
+    kind: 'stay',
+    facts: 'Three-star business hotel of a Japanese chain, 309 rooms, about 5–10 minutes\' walk from Gangnam Station exit 5. '
+      + 'Free buffet breakfast every morning (07:00–09:30) and free Wi-Fi; the whole hotel is non-smoking. Front-desk staff speak Korean, '
+      + 'English and Japanese. Rooms are small but guests keep praising them as clean.',
+    price: 'budget',
+    by: BY,
+    sources: ['https://m.booking.com/hotel/kr/toyoko-inn-seoul-gangnam.en-gb.html', 'https://www.waug.com/ko/accommodations/26317', 'https://www.trip.com/t/RExui8gJOP2', 'https://www.hotelscombined.co.kr/Hotel/Toyoko_Inn_Seoul_Gangnam.htm', 'https://www.trvlogue.com/ko/gangnam-toyoko-inn-review'],
+  },
+  {
+    name: 'Gangnam Suncity Guesthouse (강남 썬시티 게스트하우스)',
+    area: 'Sinsa (by Garosu-gil)',
+    near: [...SINSA],
+    address: '16-5 Nonhyeon-dong, Gangnam-gu, Seoul (about 130 m from Sinsa Station)',
+    kind: 'stay',
+    facts: 'Small guesthouse with private single, double and twin rooms, about 130 m from Sinsa Station and a short walk to Garosu-gil. '
+      + 'All rooms non-smoking; self check-in; guests can cook, and there is a washer and dryer; free parking in the building. '
+      + 'Check-in from 15:00, check-out by 10:00 — tell them ahead if arriving after 22:00. Guests often call it clean and good value.',
+    price: 'budget',
+    by: BY,
+    sources: ['https://www.yeogi.com/domestic-accommodations/88596', 'https://kr.trip.com/hotels/seoul-hotel-detail-687581/gangnam-suncity-guesthouse-seoul/', 'https://www.hotelscombined.co.kr/Hotel/Gangnam_Suncity_Residence.htm'],
+  },
+  {
+    name: 'Rosana Hotel (로사나 호텔)',
+    area: 'Seokchon Lake, Jamsil',
+    near: [...JAMSIL],
+    address: '98 Samhaksa-ro, Songpa-gu, Seoul',
+    kind: 'stay',
+    facts: 'Three-star boutique hotel at the Seokchon Lake crossroads, remodelled, 81 rooms — all non-smoking, with double-glazed windows; '
+      + 'some rooms look over the lake and Lotte World Tower. About 7 minutes\' walk from Seokchon-gobun Station (Line 9), 20 from Jamsil '
+      + 'Station; Lotte World and the lake path are on foot. Breakfast buffet costs extra; free self-parking. Check-in 15:00, check-out 11:00, '
+      + 'and bags can be left at the desk until midnight on the day you leave.',
+    price: 'budget',
+    by: BY,
+    sources: ['https://www.yeogi.com/domestic-accommodations/6269', 'https://nol.yanolja.com/stay/domestic/3000821', 'https://www.hotelscombined.co.kr/Hotel/Rosana_Hotel.htm', 'https://mom-mom.net/travel/properties/64f0bfc4b599166c3d1a00b0'],
+  },
+  {
+    name: 'Sotetsu Fresa Inn Seoul Myeong-dong (소테츠 프레사 인 서울 명동)',
+    area: 'Myeongdong',
+    near: [...MYEONGDONG],
+    address: '48 Myeongdong-gil, Jung-gu, Seoul',
+    kind: 'stay',
+    facts: 'Three-star business hotel of a Japanese chain in the middle of Myeongdong, 152 compact rooms, about 5 minutes\' walk from '
+      + 'Myeongdong Station (Line 4) or Euljiro 1-ga Station (Line 2). Self check-in kiosks and coin laundry; no parking. '
+      + 'Card or QR payment only — no cash. Breakfast costs extra. Check-in 15:00, check-out 12:00.',
+    tips: 'rooms on the street side can hear Myeongdong at night — ask for a higher floor if you sleep lightly.',
+    price: 'budget',
+    by: BY,
+    sources: ['https://www.ktriptips.com/kor/stay/2992043', 'https://www.yeogi.com/domestic-accommodations/64580', 'https://www.waug.com/ko/accommodations/38505'],
+  },
+  {
+    name: 'Olive Hostel Myeongdong (올리브 호스텔 명동)',
+    area: 'Myeongdong (below Namsan)',
+    near: [...MYEONGDONG, ...NAMSAN],
+    address: '43-7 Namsan-dong 2-ga, Jung-gu, Seoul',
+    kind: 'stay',
+    facts: 'Small hostel of about 25 rooms on the slope below Namsan, about 4 minutes\' walk from Myeongdong Station; rooftop terrace, '
+      + 'laundry and luggage storage. Guests single out the friendly, helpful staff. Good for solo travellers and friends on a budget.',
+    tips: 'the walk up from the station is uphill and the bathrooms are small — pack light.',
+    price: 'budget',
+    by: BY,
+    sources: ['https://www.hotelscombined.com/Hotel/Seoul_Global_Hostel.htm', 'https://www.ca.kayak.com/Seoul-Hotels-Seoul-Global-Hostel.2044013.ksp', 'https://www.momondo.com/hotels/seoul/Olive-Hostel.mhd2044013.ksp', 'https://www.traveloka.com/ja-jp/hotel/south-korea/olive-hostel-1000000449711'],
+  },
+  {
+    name: 'ALL STAY Myeongdong (올스테이 명동)',
+    area: 'Chungmuro (east of Myeongdong)',
+    near: [...MYEONGDONG],
+    address: '14 Changgyeonggung-ro 1-gil, Jung-gu, Seoul',
+    kind: 'stay',
+    facts: 'Apartment-style hotel — the nearest thing here to a home rental: every room has a kitchen with cookware, a fridge, a microwave '
+      + 'and its own washing machine; all non-smoking, electronic-key entry, rooftop terrace. About 4–6 minutes\' walk from Chungmuro Station '
+      + 'and 15 minutes to Myeongdong Street. Check-in 16:00–22:00, check-out 11:00. Suits families and longer stays.',
+    price: 'mid',
+    by: BY,
+    sources: ['https://mom-mom.net/travel/properties/68c2f36d34ca85460e7e06d2', 'https://www.hotels.com/ho3820523776', 'https://uk.hotels.com/ho3820523776/', 'https://hotelping.net/en/hotels/all-stay-myeongdong'],
+  },
+  // ── 먹을 곳 ──
+  {
+    name: 'Namdaemun Market Kalguksu Alley (남대문시장 칼국수골목)',
+    area: 'Namdaemun Market',
+    near: [...NAMDAEMUN],
+    address: 'Namdaemun Market, a few steps from Hoehyeon Station (Line 4) exit 5, Jung-gu, Seoul',
+    kind: 'restaurant',
+    facts: 'A narrow alley of tiny noodle stalls that grew up right after the Korean War: knife-cut noodle soup (kalguksu), barley-rice '
+      + 'bibimbap and cold noodles, eaten side by side at shared counters. Many stalls bring a small bowl of spicy cold noodles with the kalguksu. '
+      + 'Coming out of Hoehyeon Station exit 5 toward the market, it is on the left.',
+    tips: 'staff at the entrance will call you in — any stall is fine, the menus are much the same; expect to share a counter at lunchtime.',
+    contains: ['wheat', 'anchovy broth'],
+    price: 'budget',
+    by: BY,
+    sources: ['https://www.timeout.com/seoul/attractions/namdaemun-market', 'https://www.trvlogue.com/ko/namdaemun-market-guide', 'https://creatrip.com/en/blog/5206', 'https://polle.com/place/4rJKDG/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5%20%EC%B9%BC%EA%B5%AD%EC%88%98%EA%B3%A8%EB%AA%A9'],
   },
 ]

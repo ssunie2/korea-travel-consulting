@@ -36,6 +36,12 @@ export type Place = {
    * 할 일만 쓴다. 가게를 탓하는 말은 넣지 않는다
    */
   tips?: string
+  /**
+   * 가격대 — 손님 예산에 맞춰 고르게 (써니 2026-12-08: "4·5성급만 말고 가성비 좋은 곳도").
+   * 출처로 확인된 것만: 무료 입장, 성급(5성 = high, 4성 = mid), 2·3성·게스트하우스·호스텔 = budget, 시장·미쉐린 ₩ = budget.
+   * 숫자(원)는 바뀌니 적지 않는다
+   */
+  price?: 'free' | 'budget' | 'mid' | 'high'
   /** 추천한 사람과 날 (화면에는 안 나간다). Claude 가 모은 곳은 'Claude 수집 날짜' */
   by: string
   /** Claude 가 모은 곳: 사실을 확인한 출처 링크 (화면·지시문에는 안 나간다) */
@@ -128,6 +134,7 @@ function render(places: Place[]): string {
     c.contains?.length ? `  Contains: ${c.contains.join(', ')} — skip it for anyone whose dietary needs rule this out.` : '',
     c.alt ? `  If the queue is long: ${c.alt}.` : '',
     c.tips ? `  Tip to pass on: ${c.tips}` : '',
+    c.price ? `  Price band: ${c.price}` : '',
   ].filter(Boolean).join('\n')).join('\n')
 }
 
@@ -137,7 +144,10 @@ or 5 places to stay. Never move a day to fit one in.
 Describe them ONLY with the facts written here: no prices, no ingredients, flavours or menu items of
 your own. For priceLevel write a price band in words (e.g. "budget", "mid-range"), never a number.
 Never say we book or arrange anything there — tell them how to do it themselves.
-When a place has a "Tip to pass on", give that tip with it in plain words — what to do, never blaming anyone.`
+When a place has a "Tip to pass on", give that tip with it in plain words — what to do, never blaming anyone.
+A "Price band" (free / budget / mid / high) is what its priceLevel goes by. Match it to their budget: on a
+tight or moderate budget pick free and budget places first, and whenever a budget place to stay fits the
+day, include it among the places to stay.`
 
 /**
  * 유료 일정 지시문에 넣는 부분. 서울이 아니거나 지나는 동네의 장소가 없으면 빈 글자.
@@ -161,7 +171,7 @@ ${render(ours)}
 
   const collectedPart = collected.length ? `## Other well-known places on this route (from public sources)
 
-These come from public sources (the Michelin Guide, official sites, Seoul and district tourism pages),
+These come from public sources (the Michelin Guide, official sites, tourism pages and booking-site guest reviews),
 NOT from our own visits — never say or hint that we have been there, love it or vouch for it.
 This trip passes their area. ${RULES}${ours.length ? `
 When one of "Places our own team goes to" fits the same slot, use ours first.` : ''}
