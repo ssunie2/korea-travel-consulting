@@ -1,7 +1,7 @@
 import { supabaseServer } from '@/lib/supabase-server'
 import { keepaliveAllowed } from '@/lib/keepalive'
 
-// DB 깨우기 (#71) — Vercel 이 하루 한 번 부른다 (vercel.json 의 crons).
+// DB 깨우기 (#71) — Vercel 이 4시간마다 부른다 (vercel.json 의 crons).
 // plans 표에서 한 줄만 읽는다. 아무것도 쓰거나 지우지 않는다.
 // 요청 머리(headers)를 읽으므로 매번 새로 실행된다 — 캐시된 응답으로 넘어가지 않는다.
 export async function GET(req: Request) {
