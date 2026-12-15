@@ -102,7 +102,7 @@ test('Claude 가 모은 곳은 "우리가 가 본 곳"과 다른 제목으로, �
   assert.match(p, /NOT from our own visits — never say or hint that we have been there/)
   assert.match(p, /use ours first/)
   // 지나지 않는 강남역 호텔은 안 나간다
-  assert.doesNotMatch(p, /Josun Palace/)
+  assert.doesNotMatch(p, /Toyoko Inn Seoul Gangnam/)
 })
 
 test('우리 장소가 없는 동네여도 모은 곳만 나갈 수 있다', () => {
@@ -127,17 +127,18 @@ test('모은 곳은 모두 출처가 있고, 병원·의원은 없다', () => {
 })
 
 /**
- * 사고·긴 줄이 보도된 곳도 빼지 않고 팁으로 (써니 2026-12-07) — 케이블카가 팁과 함께 나가는지.
+ * 카카오맵 별점 기준(써니 2026-12-15: 맛집·놀거리 4.0, 숙소 3.8)으로 이미 넣은 곳도 뺐는지.
  * 가게가 저지른 일(노동·폭행)이 보도된 곳은 계속 빠져 있는지도 본다.
  */
-test('남산 케이블카는 주의·팁과 함께 나가고, 가게 행실 논란이 있던 곳은 없다', () => {
+test('별점 미달로 뺀 곳과 가게 행실 논란이 있던 곳은 없다', () => {
   const p = buildFullPlanPrompt(seoul, draft)
-  assert.match(p, /Namsan Cable Car/)
-  assert.match(p, /Tip to pass on: it stops when the wind reaches 9 m\/s/)
+  const names = COLLECTED.map((c) => c.name).join(' ')
+  assert.doesNotMatch(names, /하동관|남산케이블카|조선 팰리스|봉은사|서울스카이/)
+  assert.doesNotMatch(p, /Namsan Cable Car/)
+  // 팁을 전하는 규칙은 남는다 (다른 곳의 팁에 쓰인다)
   assert.match(p, /give that tip with it in plain words/)
   // N서울타워 2027년 1–3월 휴관이 적혀 있다
   assert.match(p, /closed for renovation from January to March 2027|CLOSED for renovation from January to March 2027/)
-  const names = COLLECTED.map((c) => c.name).join(' ')
   assert.doesNotMatch(names, /London Bagel|런던베이글|Pro Soy|프로간장게장/)
 })
 

@@ -14,6 +14,9 @@ import type { Place } from './curated-places.ts'
  *   - **가게가 저지른 일**(노동 문제·폭행·차별·위생 위반 처분)은 여행자에게 줄 팁이 없다. 넣으면 "논란 가게를 추천한 것"만
  *     남으니 계속 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)·
  *     필동면옥(2023–25 식품위생법 위반 미쉐린 식당 17곳 명단, 2026-08 보도 — 내용 미상이라 써니 판단 전까지 뺌)
+ * - **카카오맵 별점 기준** (써니 2026-12-15): 맛집·놀거리 4.0 이상, 숙소 3.8 이상만 둔다. 이미 넣은 곳에도 똑같이 적용한다.
+ *   그래서 뺀 곳 — 하동관 명동본점 2.7 · 남산케이블카 3.2 · 조선 팰리스 3.2 · 봉은사 3.7 · 서울스카이 3.9 (2026-12-15 확인값).
+ *   케이블카처럼 사고 때문이 아니라 별점 때문에 빠진 것이다. 기준 데이터는 프로젝트 문서 `claude/seoul-places-kakao-verified.csv`
  * - 확인 기록(출처 링크·확인 날짜·주의할 점)은 Claude 프로젝트 문서 `claude/collected-places.md`
  *
  * 지시문에서는 "우리가 가 본 곳"과 다른 제목으로 나가고, 우리 곳이 같은 자리에 맞으면 우리 곳이 먼저다.
@@ -164,18 +167,6 @@ export const COLLECTED: Place[] = [
     sources: ['https://www.hospitalitynet.org/announcement/41003607/andaz-seoul-gangnam---%EC%95%88%EB%8B%A4%EC%A6%88-%EC%84%9C%EC%9A%B8-%EA%B0%95%EB%82%A8.html', 'https://www.hotelscombined.co.kr/Hotel/Andaz_Seoul_Gangnam.htm'],
   },
   {
-    name: 'Josun Palace, a Luxury Collection Hotel (조선 팰리스 서울 강남)',
-    area: 'Gangnam/Gangnam Station–Yeoksam',
-    near: [...GANGNAM_STATION],
-    address: '231 Teheran-ro, Gangnam-gu, Seoul',
-    kind: 'stay',
-    facts: 'Luxury hotel with 254 rooms on Teheran-ro, near Yeoksam Station and one stop from Gangnam Station (Line 2); '
-      + 'skyline views from the rooms.',
-    price: 'high',
-    by: BY,
-    sources: ['https://info.koreacharts.com/tour/2783723/contents.html', 'https://guide.michelin.com/en/hotels-stays/seoul/josun-palace-a-luxury-collection-hotel-seoul-12550'],
-  },
-  {
     name: 'Hotel Cappuccino (호텔 카푸치노)',
     area: 'Gangnam/Eonju–Sinnonhyeon',
     near: [...GANGNAM_STATION, '논현', 'nonhyeon'],
@@ -232,18 +223,6 @@ export const COLLECTED: Place[] = [
   },
   // ── 볼거리 ──
   {
-    name: 'Bongeunsa Temple (봉은사)',
-    area: 'Gangnam/Samseong (across from COEX)',
-    near: [...COEX],
-    address: '531 Bongeunsa-ro, Gangnam-gu, Seoul',
-    kind: 'activity',
-    facts: 'A thousand-year-old Buddhist temple across the road from COEX, right outside Bongeunsa Station (Line 9) exit 1. Free to enter. '
-      + 'Short temple-experience programmes for visitors (tea meditation, a temple walk) run on set days — times change, so check first.',
-    price: 'free',
-    by: BY,
-    sources: ['https://www.trvlogue.com/ko/seoul-bongeunsa-temple-guide', 'https://mediahub.seoul.go.kr/archives/2019030', 'https://www.reportera.co.kr/travel/bongeunsa-temple-seoul-city/'],
-  },
-  {
     name: 'Starfield Library (별마당도서관)',
     area: 'Gangnam/Samseong (inside COEX Mall)',
     near: [...COEX],
@@ -276,17 +255,6 @@ export const COLLECTED: Place[] = [
       + 'Usually closed on Mondays — check before going.',
     by: BY,
     sources: ['https://mediahub.seoul.go.kr/archives/2002081', 'https://mediahub.seoul.go.kr/archives/2013539', 'https://www.yugacrew.com/crewletter/coex-things-to-do'],
-  },
-  {
-    name: 'Seoul Sky observatory, Lotte World Tower (서울스카이)',
-    area: 'Songpa/Jamsil',
-    near: [...JAMSIL],
-    address: '300 Olympic-ro, Songpa-gu, Seoul (Lotte World Tower, floors 117–123)',
-    kind: 'activity',
-    facts: 'Observatory at the top of the 123-floor, 555 m Lotte World Tower, Korea\'s tallest building — 360-degree views over Seoul '
-      + 'and Seokchon Lake. Ticketed.',
-    by: BY,
-    sources: ['https://www.ktriptips.com/kor/tourspot/2492348', 'https://mediahub.seoul.go.kr/archives/2008011'],
   },
   {
     name: 'Lotte World Adventure (롯데월드 어드벤처)',
@@ -389,19 +357,6 @@ export const COLLECTED: Place[] = [
   // ━━ 3차 — 명동·남대문·남산 (2026-12-06) ━━
   // ── 먹을 곳 ──
   {
-    name: 'Hadongkwan Myeongdong main branch (하동관 명동본점)',
-    area: 'Myeongdong',
-    near: [...MYEONGDONG],
-    address: '12 Myeongdong 9-gil, Jung-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'Seoul-style gomtang — a clear Korean-beef soup with sliced beef and rice — served since 1939 and now run by the third generation. '
-      + 'Michelin Bib Gourmand. It closes around 4 pm, or earlier once the day\'s soup runs out, so go for breakfast or lunch. '
-      + 'About 4 minutes from Euljiro 1-ga Station (Line 2).',
-    contains: ['beef', 'offal'],
-    by: BY,
-    sources: ['https://guide.michelin.com/hk/zh_HK/seoul-capital-area/kr-seoul/restaurant/hadongkwan', 'https://www.insight.co.kr/news/546916', 'https://world.nol.com/en/content/pois/27c48f05-7036-498f-a356-42a62cd886e2', 'https://www.siksinhot.com/P/29781'],
-  },
-  {
     name: 'Huirak Galchi (희락갈치)',
     area: 'Namdaemun Market (cutlassfish alley)',
     near: [...NAMDAEMUN],
@@ -450,20 +405,6 @@ export const COLLECTED: Place[] = [
       + 'lights at night being the draw; hours after it reopens may differ, so tell the traveller to check. The love locks are being removed.',
     by: BY,
     sources: ['https://www.wikitree.co.kr/articles/1180023', 'https://www.ytn.co.kr/_ln/0115_202612040827136520', 'https://www.specialtimes.co.kr/news/articleView.html?idxno=493740', 'https://www.yugacrew.com/crewletter/namsan-night-view'],
-  },
-  {
-    name: 'Namsan Cable Car (남산케이블카)',
-    area: 'Myeongdong side of Namsan',
-    near: [...NAMSAN, ...MYEONGDONG],
-    address: '83 Sopa-ro, Jung-gu, Seoul',
-    kind: 'activity',
-    facts: 'Running since 1962: about 3 minutes up to near the summit, then a short walk to the tower. Roughly 10:00–23:00. '
-      + 'The station is about 10 minutes uphill from Myeongdong Station exit 3. '
-      + 'From January to March 2027 the tower at the top is closed for renovation (the summit, trails and the cafés at its base stay open).',
-    tips: 'it stops when the wind reaches 9 m/s, and queues often run 1–2 hours at weekends and in peak season — go early, or walk up the '
-      + 'Namsan North Forest Trail instead; with a wheelchair or pushchair the station is about 850 m and seven road crossings from Myeongdong Station.',
-    by: BY,
-    sources: ['https://news.seoul.go.kr/traffic/archives/10490', 'https://www.mt.co.kr/policy/2026/08/17/2026081711331318867', 'https://www.trvlogue.com/ko/namsan-cable-car-guide', 'https://mediahub.seoul.go.kr/archives/2016679'],
   },
   {
     name: 'Namsan North Forest Trail (남산 북측숲길)',
