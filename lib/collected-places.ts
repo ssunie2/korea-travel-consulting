@@ -15,8 +15,13 @@ import type { Place } from './curated-places.ts'
  *     남으니 계속 뺀다 — 런던베이글뮤지엄(노동 문제 보도)·프로간장게장(2012 가게 간 집단폭행 보도)·
  *     필동면옥(2023–25 식품위생법 위반 미쉐린 식당 17곳 명단, 2026-08 보도 — 내용 미상이라 써니 판단 전까지 뺌)
  * - **카카오맵 별점 기준** (써니 2026-12-15): 맛집·놀거리 4.0 이상, 숙소 3.8 이상만 둔다. 이미 넣은 곳에도 똑같이 적용한다.
- *   그래서 뺀 곳 — 하동관 명동본점 2.7 · 남산케이블카 3.2 · 조선 팰리스 3.2 · 봉은사 3.7 · 서울스카이 3.9 (2026-12-15 확인값).
- *   케이블카처럼 사고 때문이 아니라 별점 때문에 빠진 것이다. 기준 데이터는 프로젝트 문서 `claude/seoul-places-kakao-verified.csv`
+ *   그래서 뺀 곳 (2026-12-15 카카오맵 확인값) — 하동관 명동본점 2.7 · 남대문시장 칼국수골목 2.1 · 호텔 카푸치노 3.3 ·
+ *   송리단길 3.4 · 희락갈치 3.5 · 로사나호텔 3.5 · 영동설렁탕 3.6 · 강남 썬시티 게스트하우스 3.7 · 진미평양냉면 3.8 ·
+ *   남산케이블카 3.2 · 조선 팰리스 3.2 · 봉은사 3.7 · 서울스카이 3.9. 케이블카처럼 사고 때문이 아니라 별점 때문에 빠진 것이다.
+ * - 카카오맵에 별점이 안 보이는 곳은 네이버 별점 4.0 이상이면 두고, 그것도 안 되면 후기·출처로 갈 만한지 따진다 (써니 2026-12-15).
+ *   그렇게 둔 곳 — 게방식당(미쉐린 빕 구르망) · 남산 북측숲길(남산공원 카카오 4.6) · 올리브 호스텔·올스테이 명동(예약 사이트 평점).
+ *   새벽집 청담동점은 카카오맵에 "2026년 이전 예정"이 붙어 주소를 다시 확인할 때까지 뺐다.
+ *   기준 데이터는 프로젝트 문서 `claude/seoul-places-kakao-verified.csv`
  * - 확인 기록(출처 링크·확인 날짜·주의할 점)은 Claude 프로젝트 문서 `claude/collected-places.md`
  *
  * 지시문에서는 "우리가 가 본 곳"과 다른 제목으로 나가고, 우리 곳이 같은 자리에 맞으면 우리 곳이 먼저다.
@@ -43,32 +48,6 @@ const BY = 'Claude 수집 2026-12-06'
 export const COLLECTED: Place[] = [
   // ── 신사·압구정·청담 — 먹을 곳 ──
   {
-    name: 'Saebyeokjip Cheongdam (새벽집 청담동점)',
-    area: 'Gangnam/Cheongdam',
-    near: [...CHEONGDAM, ...APGUJEONG],
-    address: '6 Dosan-daero 101-gil, Gangnam-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'Korean beef (hanwoo) restaurant open 24 hours, every day, in the same Cheongdam spot for over 30 years. '
-      + 'Known for yukhoe bibimbap (bibimbap with seasoned raw beef) and grilled beef ribeye; beef soups such as galbitang too. '
-      + 'A late-night favourite.',
-    contains: ['beef', 'raw beef'],
-    by: BY,
-    sources: ['https://www.siksinhot.com/P/323', 'https://www.esquirekorea.co.kr/article/78815'],
-  },
-  {
-    name: 'Yeongdong Seolleongtang (영동설렁탕)',
-    area: 'Gangnam/Sinsa (near Sinsa Station)',
-    near: [...SINSA],
-    address: '24 Gangnam-daero 101an-gil, Seocho-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'Seolleongtang — ox-bone soup with beef and thin wheat noodles — in a clear broth, served unseasoned: '
-      + 'add salt, pepper and green onion at the table. An old local favourite for over 40 years. '
-      + 'Open around the clock except a 15:00–17:00 break.',
-    contains: ['beef'],
-    by: BY,
-    sources: ['https://www.esquirekorea.co.kr/article/78815', 'https://www.siksinhot.com/P/242582', 'https://hotplacehunter.co.kr/?p=89478'],
-  },
-  {
     name: 'Gebang Sikdang (게방식당)',
     area: 'Gangnam/Apgujeong Rodeo',
     near: [...APGUJEONG, ...CHEONGDAM],
@@ -79,18 +58,6 @@ export const COLLECTED: Place[] = [
     contains: ['raw crab', 'shellfish'],
     by: BY,
     sources: ['https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/gebang-sikdang', 'https://www.siksinhot.com/P/630120'],
-  },
-  {
-    name: 'Jinmi Pyeongyang Naengmyeon (진미평양냉면)',
-    area: 'Gangnam/Hakdong (between Nonhyeon and Cheongdam)',
-    near: [...APGUJEONG, ...CHEONGDAM, '학동', 'hakdong', '논현', 'nonhyeon'],
-    address: '305-3 Hakdong-ro, Gangnam-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'Pyongyang-style cold buckwheat noodles in a light beef broth, with North Korean-style dumplings and '
-      + 'sliced boiled meat on the side. Listed in the Michelin Guide Seoul.',
-    contains: ['beef', 'pork'],
-    by: BY,
-    sources: ['https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/jinmi-pyungyang-naengmyeon'],
   },
   // ── 볼거리 ──
   {
@@ -165,18 +132,6 @@ export const COLLECTED: Place[] = [
     price: 'high',
     by: BY,
     sources: ['https://www.hospitalitynet.org/announcement/41003607/andaz-seoul-gangnam---%EC%95%88%EB%8B%A4%EC%A6%88-%EC%84%9C%EC%9A%B8-%EA%B0%95%EB%82%A8.html', 'https://www.hotelscombined.co.kr/Hotel/Andaz_Seoul_Gangnam.htm'],
-  },
-  {
-    name: 'Hotel Cappuccino (호텔 카푸치노)',
-    area: 'Gangnam/Eonju–Sinnonhyeon',
-    near: [...GANGNAM_STATION, '논현', 'nonhyeon'],
-    address: '155 Bongeunsa-ro, Gangnam-gu, Seoul',
-    kind: 'stay',
-    facts: 'Mid-range design hotel about 3 minutes\' walk from Eonju Station (Line 9), within reach of Sinnonhyeon and Gangnam stations; '
-      + 'some rooms take pets; rooftop bar.',
-    price: 'mid',
-    by: BY,
-    sources: ['https://www.booking.com/hotel/kr/cappuccino.en-gb.html', 'https://thecalmchronicle.com/hotel-cappuccino-a-trendy-instagrammable-hotel-in-gangnam/', 'https://mom-mom.net/travel/properties/64f80baaacd3f742aa51a650'],
   },
 
   // ━━ 2차 — 코엑스·봉은사·잠실 (2026-12-06) ━━
@@ -293,17 +248,6 @@ export const COLLECTED: Place[] = [
     by: BY,
     sources: ['https://mediahub.seoul.go.kr/archives/2006843', 'https://mediahub.seoul.go.kr/archives/2004074', 'https://mediahub.seoul.go.kr/archives/2003145'],
   },
-  {
-    name: 'Songnidan-gil (송리단길)',
-    area: 'Songpa/Songpa-dong (behind Seokchon Lake)',
-    near: [...JAMSIL],
-    address: 'Around Baekjegobun-ro, Songpa-dong, Songpa-gu, Seoul',
-    kind: 'activity',
-    facts: 'Residential lanes behind Seokchon Lake filled with independent cafés, restaurants and bars; it grew fast after Lotte World Tower '
-      + 'opened in 2017. Good for an afternoon café stop or dinner after the lake.',
-    by: BY,
-    sources: ['https://bizhankook.com/articles/17371.html'],
-  },
   // ── 묵을 곳 ──
   {
     name: 'Signiel Seoul (시그니엘 서울)',
@@ -356,18 +300,6 @@ export const COLLECTED: Place[] = [
 
   // ━━ 3차 — 명동·남대문·남산 (2026-12-06) ━━
   // ── 먹을 곳 ──
-  {
-    name: 'Huirak Galchi (희락갈치)',
-    area: 'Namdaemun Market (cutlassfish alley)',
-    near: [...NAMDAEMUN],
-    address: '22-6 Namdaemunsijang-gil, Jung-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'Galchi-jorim — cutlassfish braised in a spicy red sauce — at the best-known of the ten or so fish restaurants in Namdaemun Market\'s '
-      + 'cutlassfish alley, much visited by travellers from abroad; grilled mackerel and mixed grilled fish too. Open 07:00–21:00.',
-    contains: ['fish', 'spicy'],
-    by: BY,
-    sources: ['https://info.koreacharts.com/tour/747813/contents.html', 'https://info.koreacharts.com/tour/748018/contents.html'],
-  },
   {
     name: 'Seoryung (서령)',
     area: 'Hoehyeon (by Namdaemun Market, below Namsan)',
@@ -465,33 +397,6 @@ export const COLLECTED: Place[] = [
     sources: ['https://m.booking.com/hotel/kr/toyoko-inn-seoul-gangnam.en-gb.html', 'https://www.waug.com/ko/accommodations/26317', 'https://www.trip.com/t/RExui8gJOP2', 'https://www.hotelscombined.co.kr/Hotel/Toyoko_Inn_Seoul_Gangnam.htm', 'https://www.trvlogue.com/ko/gangnam-toyoko-inn-review'],
   },
   {
-    name: 'Gangnam Suncity Guesthouse (강남 썬시티 게스트하우스)',
-    area: 'Sinsa (by Garosu-gil)',
-    near: [...SINSA],
-    address: '16-5 Nonhyeon-dong, Gangnam-gu, Seoul (about 130 m from Sinsa Station)',
-    kind: 'stay',
-    facts: 'Small guesthouse with private single, double and twin rooms, about 130 m from Sinsa Station and a short walk to Garosu-gil. '
-      + 'All rooms non-smoking; self check-in; guests can cook, and there is a washer and dryer; free parking in the building. '
-      + 'Check-in from 15:00, check-out by 10:00 — tell them ahead if arriving after 22:00. Guests often call it clean and good value.',
-    price: 'budget',
-    by: BY,
-    sources: ['https://www.yeogi.com/domestic-accommodations/88596', 'https://kr.trip.com/hotels/seoul-hotel-detail-687581/gangnam-suncity-guesthouse-seoul/', 'https://www.hotelscombined.co.kr/Hotel/Gangnam_Suncity_Residence.htm'],
-  },
-  {
-    name: 'Rosana Hotel (로사나 호텔)',
-    area: 'Seokchon Lake, Jamsil',
-    near: [...JAMSIL],
-    address: '98 Samhaksa-ro, Songpa-gu, Seoul',
-    kind: 'stay',
-    facts: 'Three-star boutique hotel at the Seokchon Lake crossroads, remodelled, 81 rooms — all non-smoking, with double-glazed windows; '
-      + 'some rooms look over the lake and Lotte World Tower. About 7 minutes\' walk from Seokchon-gobun Station (Line 9), 20 from Jamsil '
-      + 'Station; Lotte World and the lake path are on foot. Breakfast buffet costs extra; free self-parking. Check-in 15:00, check-out 11:00, '
-      + 'and bags can be left at the desk until midnight on the day you leave.',
-    price: 'budget',
-    by: BY,
-    sources: ['https://www.yeogi.com/domestic-accommodations/6269', 'https://nol.yanolja.com/stay/domestic/3000821', 'https://www.hotelscombined.co.kr/Hotel/Rosana_Hotel.htm', 'https://mom-mom.net/travel/properties/64f0bfc4b599166c3d1a00b0'],
-  },
-  {
     name: 'Sotetsu Fresa Inn Seoul Myeong-dong (소테츠 프레사 인 서울 명동)',
     area: 'Myeongdong',
     near: [...MYEONGDONG],
@@ -532,19 +437,4 @@ export const COLLECTED: Place[] = [
     sources: ['https://mom-mom.net/travel/properties/68c2f36d34ca85460e7e06d2', 'https://www.hotels.com/ho3820523776', 'https://uk.hotels.com/ho3820523776/', 'https://hotelping.net/en/hotels/all-stay-myeongdong'],
   },
   // ── 먹을 곳 ──
-  {
-    name: 'Namdaemun Market Kalguksu Alley (남대문시장 칼국수골목)',
-    area: 'Namdaemun Market',
-    near: [...NAMDAEMUN],
-    address: 'Namdaemun Market, a few steps from Hoehyeon Station (Line 4) exit 5, Jung-gu, Seoul',
-    kind: 'restaurant',
-    facts: 'A narrow alley of tiny noodle stalls that grew up right after the Korean War: knife-cut noodle soup (kalguksu), barley-rice '
-      + 'bibimbap and cold noodles, eaten side by side at shared counters. Many stalls bring a small bowl of spicy cold noodles with the kalguksu. '
-      + 'Coming out of Hoehyeon Station exit 5 toward the market, it is on the left.',
-    tips: 'staff at the entrance will call you in — any stall is fine, the menus are much the same; expect to share a counter at lunchtime.',
-    contains: ['wheat', 'anchovy broth'],
-    price: 'budget',
-    by: BY,
-    sources: ['https://www.timeout.com/seoul/attractions/namdaemun-market', 'https://www.trvlogue.com/ko/namdaemun-market-guide', 'https://creatrip.com/en/blog/5206', 'https://polle.com/place/4rJKDG/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5%20%EC%B9%BC%EA%B5%AD%EC%88%98%EA%B3%A8%EB%AA%A9'],
-  },
 ]
