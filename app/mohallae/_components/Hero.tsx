@@ -44,14 +44,17 @@ export default function Hero({ lang }: { lang: Lang }) {
 
       <div className={`${styles.grid} ${styles.hero}`}>
         <div className={`${styles.t} ${styles.tHl}`}>
-          <h1 className={styles.hl}>
-            {hero.headline[lang].map((line, i) => (
-              <span key={i}>
-                {i > 0 && <br />}
-                {line.map((part, j) => (part.em ? <em key={j}>{part.text}</em> : <span key={j}>{part.text}</span>))}
-              </span>
-            ))}
-          </h1>
+          <div className={styles.hlBox}>
+            <h1 className={styles.hl}>
+              {hero.headline[lang].map((line, i) => (
+                <span key={i}>
+                  {i > 0 && <br />}
+                  {line.map((part, j) => (part.em ? <em key={j}>{part.text}</em> : <span key={j}>{part.text}</span>))}
+                </span>
+              ))}
+            </h1>
+            <p className={styles.sub}>{hero.sub[lang]}</p>
+          </div>
           <div className={styles.cta}>
             <Link href={planHref(lang)} className={`${styles.btn} ${styles.btnAcc} ${styles.btnLg}`}>
               {nav.cta[lang]}
