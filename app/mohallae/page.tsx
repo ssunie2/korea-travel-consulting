@@ -1,6 +1,8 @@
 import "./pretendard.css";
 import styles from "./landing.module.css";
-import { langFrom } from "./content";
+import type { Metadata } from "next";
+import { langFrom, meta } from "./content";
+import { photo } from "./photos";
 import Hero from "./_components/Hero";
 import Samples from "./_components/Samples";
 import { HowItWorks, LandingFooter, Plans } from "./_components/MoreSections";
@@ -15,6 +17,33 @@ import { HowItWorks, LandingFooter, Plans } from "./_components/MoreSections";
  * 글꼴은 이 화면만 Pretendard(시안 글꼴). 입력 흐름·결과·자주 묻는 것 화면은 아직 이전 글꼴이다.
  * 기존 첫 화면(/)은 그대로 두고 나란히 비교한다.
  */
+/** 링크 미리보기 사진 주소의 앞부분. mohallae.com 은 www 로 넘어가므로 처음부터 www 로 적는다 (2026-12-16 도메인 연결) */
+const SITE = new URL("https://www.mohallae.com");
+
+/**
+ * 탭 제목 · 설명 · 링크 미리보기 카드 — 보는 언어(?lang=)를 따라간다 (써니 2026-12-16).
+ * 전에는 바깥 틀의 고정 값이라 영어 화면에서도 한국어 제목이 떴다.
+ * 카톡 미리보기 로봇도 <head> 에서 바로 읽도록 next.config.ts 의 htmlLimitedBots 에 넣어 두었다.
+ */
+export async function generateMetadata({ searchParams }: PageProps<"/mohallae">): Promise<Metadata> {
+  const lang = langFrom((await searchParams).lang);
+  const card = photo("meta.og", lang);
+  return {
+    metadataBase: SITE,
+    title: meta.title[lang],
+    description: meta.description[lang],
+    openGraph: {
+      type: "website",
+      siteName: "mohallae",
+      title: meta.title[lang],
+      description: meta.description[lang],
+      url: lang === "en" ? "/mohallae?lang=en" : "/mohallae",
+      locale: lang === "en" ? "en_US" : "ko_KR",
+      images: [{ url: card.src.src, width: card.src.width, height: card.src.height, alt: card.alt }],
+    },
+  };
+}
+
 export default async function MohallaePage({ searchParams }: PageProps<"/mohallae">) {
   const lang = langFrom((await searchParams).lang);
 

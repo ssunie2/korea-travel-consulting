@@ -163,6 +163,9 @@
 .hl { margin: 0; font-size: clamp(44px, 6vw, 90px); line-height: 1.03; font-weight: 800; letter-spacing: -0.04em; }
 .hl:lang(en) { font-size: clamp(38px, 5vw, 74px); line-height: 1.04; }
 .hl em { font-style: normal; color: var(--acc); }
+.hlBox { display: flex; flex-direction: column; gap: 18px; }
+.sub { margin: 0; max-width: 34em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; font-weight: 500; color: var(--ink-2); text-wrap: pretty; }
+.sub:lang(ko) { word-break: keep-all; }
 .cta { display: flex; align-items: center; gap: 16px; }
 .note { margin: 0; font-size: 14px; font-weight: 500; color: var(--ink-3); }
 
