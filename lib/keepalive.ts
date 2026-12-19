@@ -1,6 +1,6 @@
 // Supabase 무료 플랜은 일주일 동안 DB 사용이 거의 없으면 프로젝트를 잠재운다 (#71).
 // 잠들면 초안 결과·상담 신청·랜딩 샘플이 전부 404 가 된다. 랜딩은 멀쩡해 보여서 아무도 모른다.
-// 그래서 Vercel 이 하루 한 번 /api/keepalive 를 부르고(vercel.json 의 crons), 그 주소가 DB 에 아주 작은 읽기를 한 번 보낸다.
+// 그래서 Vercel 이 4시간마다 /api/keepalive 를 부르고(vercel.json 의 crons), 그 주소가 DB 에 아주 작은 읽기를 한 번 보낸다.
 //
 // ponytail: 출시 때 Supabase Pro 로 바꾸면 잠들지 않으므로 이 장치는 지워도 된다 (써니 2026-11-10 "사이트 오픈할 때 유료로").
 
