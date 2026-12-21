@@ -25,6 +25,7 @@ export const SLOTS = [
   "example.seongsu", // 예시 칸 — 무료로 연 '성수 카페와 서울숲 노을' 안, 첫 정거장 사진
   "example.hanRiver", // 예시 칸 — '여의도 한강과 남산 야경' 안의 작은 사진
   "example.euljiro", // 예시 칸 — '을지로 골목과 오래된 술집' 안의 작은 사진
+  "meta.og", // 링크 미리보기 카드(카톡·왓츠앱 등에 주소를 보낼 때 뜨는 사진, 1200×630) — 화면에는 안 그려진다
 ] as const;
 
 export type Slot = (typeof SLOTS)[number];
@@ -56,7 +57,15 @@ export const SEOUL_PHOTOS: LedgerPhoto[] = [
     id: "seochon-inwangsan",
     area: "경복궁·서촌",
     alt: { ko: "서촌 골목 너머로 보이는 인왕산", en: "Inwangsan rising beyond a Seochon alley" },
+    // 링크 미리보기에는 이 사진을 1.91:1 로 자른 사본(seochon-inwangsan-og)을 쓴다 — 원본(3:2)은 카톡·왓츠앱에서 잘린다 (뮤조 리뷰 2026-12-21)
     slot: null,
+  },
+  {
+    id: "seochon-inwangsan-og",
+    area: "경복궁·서촌",
+    alt: { ko: "서촌 골목 너머로 보이는 인왕산", en: "Inwangsan rising beyond a Seochon alley" },
+    // 위 사진을 링크 미리보기 권장 비율 1200×630(1.91:1)으로 자른 것. 한옥 골목과 산이 같이 보여 작게 줄어도 '서울' 로 읽힌다 (써니 2026-12-16)
+    slot: "meta.og",
   },
   // 북촌·삼청동
   {

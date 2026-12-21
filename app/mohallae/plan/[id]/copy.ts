@@ -35,8 +35,9 @@ export const draftCopy = {
     en: "That’s one tip. Every stop has one.",
   },
   fullPlan: { ko: "전체 일정 받기", en: "Get the full plan" },
-  // 유료 신청을 닫아 둔 동안 버튼 자리에 (lib/orders.ts) — 옛 결과 화면과 같은 글
-  fullPlanClosed: { ko: "전체 일정은 준비 중입니다", en: "The full plan isn’t open yet" },
+  // 유료 신청을 닫아 둔 동안 버튼 자리에 (lib/orders.ts) — 옛 결과 화면과 같은 글.
+  // 일정은 준비됐고 막힌 건 카드 결제뿐이라 그대로 말한다 (써니 · 뮤조 리뷰 2026-12-21. 전에는 '전체 일정은 준비 중')
+  fullPlanClosed: { ko: "카드 결제를 준비 중입니다", en: "Card payment is coming soon" },
   price: "$25",
   copyLink: { ko: "링크 복사", en: "Copy link" },
   copied: { ko: "복사했습니다", en: "Copied" },

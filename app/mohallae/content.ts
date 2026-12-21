@@ -35,22 +35,42 @@ export const nav = {
   how: { ko: "이용 방법", en: "How it works" },
   samples: { ko: "샘플", en: "Samples" },
   faq: { ko: "자주 묻는 것", en: "FAQ" },
-  cta: { ko: "무료 초안 받기", en: "Get your free draft" },
+  cta: { ko: "무료로 내 일정 받기", en: "Get my free itinerary" },
   langLabel: { ko: "언어", en: "Language" },
 };
 
 /** 제목 한 줄 = 조각 여러 개. em 조각만 강조색 (시안 21-5: '아는 사람') */
 export type HeadlineLine = { text: string; em?: boolean }[];
 
+/**
+ * 탭 제목 · 검색 설명 · 링크 미리보기 카드 (써니 2026-12-16). page.tsx 의 generateMetadata 가 보는 언어(?lang=)에 맞춰 꺼낸다.
+ * 설명에 '자동으로' 를 넣는다 — 사람이 상담하는 것처럼 읽히면 규칙 3장 1번 법적 경계 6과 부딪힌다.
+ */
+export const meta = {
+  title: {
+    ko: "mohallae — 한국에 아는 사람 있는 것처럼 여행하세요",
+    en: "mohallae — Plan Korea like you know someone who lives here",
+  },
+  description: {
+    ko: "질문 몇 개에 답하면 서울 여행 일정을 날짜별로 자동으로 만들어 드려요. 첫날 일정 하나는 무료, 가입 없음.",
+    en: "Answer a few questions and get a day-by-day Seoul itinerary, made automatically. One full Day 1 plan free, no sign-up.",
+  },
+};
 export const hero = {
   // 한국어는 시안 그대로 세 줄. 영어는 길어서 줄을 달리 끊고 글자를 조금 줄인다.
   headline: {
     ko: [[{ text: "한국에 " }, { text: "아는 사람", em: true }], [{ text: "있는 것처럼" }], [{ text: "여행하세요." }]],
     en: [[{ text: "Plan Korea like" }], [{ text: "you " }, { text: "know someone", em: true }], [{ text: "who lives here." }]],
   } as Pair<HeadlineLine[]>,
+  // 제목 바로 아래 한 줄 — 처음 온 사람이 '무엇을 받는 곳인지' 바로 알게 (써니 2026-12-16).
+  // '자동으로' 를 넣어 사람이 상담하지 않는다는 것도 드러낸다 (규칙 3장 1번 법적 경계 6).
+  sub: {
+    ko: "질문 몇 개에 답하면 서울 여행 일정을 날짜별로 자동으로 만들어 드려요. 동선과 현지 팁, 비용까지 담아요.",
+    en: "Answer a few questions and get a day-by-day Seoul itinerary, made automatically — routes, local tips and costs included.",
+  },
   note: {
-    ko: "가입 없음 · 첫날 안 하나는 전부 무료",
-    en: "No sign-up · One Day 1 plan free, in full",
+    ko: "가입 없음 · 2분 · 첫날 일정 하나는 무료로 전부",
+    en: "No sign-up · 2 min · One full Day 1 plan free",
   },
 };
 
@@ -66,7 +86,7 @@ export const dayOne = {
   pill: { ko: "안 4개 · 하나를 눌러 무료로 열어 보세요", en: "4 plans · Tap one to open it free" },
   opened: { ko: "무료로 연 안", en: "Opened free" },
   now: { ko: "지금", en: "now" },
-  caption: { ko: "초안 결과 화면 예시", en: "Sample result screen" },
+  caption: { ko: "받게 될 일정 예시", en: "Sample of what you get" },
   sample: { ko: "예시", en: "Sample" },
   freeOne: { ko: "첫날 하나는 무료", en: "One Day 1 plan is free" },
   locked: { ko: "잠김", en: "Locked" },
@@ -303,7 +323,8 @@ export const steps: { tag: Pair<string>; title: Pair<string>; body: Pair<string>
     },
   },
   {
-    tag: { ko: "$25부터", en: "From $25" },
+    // 카드 결제를 열기 전까지 (뮤조 리뷰 2026-12-21). 열 때 '$25부터 / From $25' 로 되돌린다 — lib/orders.ts 의 목록 참고
+    tag: { ko: "결제 준비 중", en: "Coming soon" },
     title: { ko: "원하는 날만 여세요", en: "Open only the days you want" },
     body: {
       ko: "같이 열수록 하루 값이 내려가요. 고른 날의 안이 전부 열려요.",
@@ -342,20 +363,14 @@ export const plans = {
     name: { ko: "원하는 날만 열기", en: "Open the days you want" },
     price: "$25",
     from: { ko: "부터", en: "from" },
+    // 칸 머리의 작은 글 — 무료 칸의 '언제나' 자리. 영어는 'from' 을 여기로 올려 값 줄을 짧게 한다
+    perDay: { ko: "하루", en: "Per day, from" },
     /**
-     * 출시 기념가 (써니 2026-11-01, 안 3). 지금 값에 줄을 긋지 않고, 언제부터 얼마로 오르는지를 알린다.
-     * **알린 날에 실제로 올려야 한다** — 오르지 않을 값을 예고하면 거짓 표시가 된다(표시광고법).
-     * 그날(ends, 서울 0시)이 되면 화면에서 출시 기념가 표시가 저절로 사라진다 — 그때 위 price·ladder 를 새 값으로 바꾼다.
-     * 날짜·값(12월 1일, 첫날 $40)은 써니가 정하기 전 예시값이다 — 정해지면 여기 한 곳만 고친다.
-     * 남은 날(D-30)은 진짜 날짜로 센다. 날짜를 미루며 계속 '곧 오른다'고 하면 거짓 시간제한이 된다.
+     * 카드 결제(PG)를 아직 열지 않아서 다는 표 (뮤조 리뷰 2026-12-21). 일정은 준비됐고, 막힌 건 결제뿐이다.
+     * 손님이 결과 화면에서 누르고 나서야 막히지 않게 첫 화면에서 먼저 알린다. 결제를 열면(lib/orders.ts) 표는 저절로 빠진다.
+     * 출시 기념가(언제부터 얼마로 오르는지 알리던 표시)는 뺐다 — 알린 날(12월 1일)에 값을 올리지 않으면 거짓 표시가 된다(표시광고법).
      */
-    launch: {
-      ends: "2026-12-01",
-      badge: { ko: "출시 기념가", en: "Launch price" },
-      now: { ko: "지금", en: "Now, from" },
-      later: { ko: "12월 1일부터 첫날", en: "1st day from Dec 1" },
-      laterPrice: "$40",
-    },
+    soon: { ko: "카드 결제 준비 중", en: "Card payment coming soon" },
     ladder: {
       ko: ["첫 번째 날 $25", "2–4번째 날 $15", "5번째 날부터 $10"],
       en: ["1st day $25", "2nd–4th day $15", "5th day on $10"],
@@ -379,8 +394,8 @@ export const plans = {
       ],
     },
     how: {
-      ko: "무료 결과 화면에서 날을 골라 열 수 있어요. 여행 시작 전까지 날을 더 열면 할인이 이어져요.",
-      en: "Pick the days to open right from your free results. Open more days before your trip starts and the discount carries on.",
+      ko: "카드 결제가 열리면 무료 결과 화면에서 날을 골라 열 수 있어요. 여행 시작 전까지 날을 더 열면 할인이 이어져요.",
+      en: "Once card payment opens, you can pick days right from your free results. Open more days before your trip starts and the discount carries on.",
     },
   },
 };

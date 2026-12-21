@@ -18,9 +18,10 @@ export const metadata: Metadata = {
     ko: "mohallae — 여기 사는 사람을 아는 것처럼, 한국을 여행하세요",
     en: "mohallae — Travel Korea like you know someone who lives here",
   }),
+  // 사람이 상담하는 것처럼 읽히던 문구('한국을 아는 사람과', 'local experts')를 바꿈 — 규칙 3장 1번 법적 경계 6 (써니 2026-12-16)
   description: t({
-    ko: "도착하기 전에, 한국을 아는 사람과 일정을 짭니다.",
-    en: "Plan your Korea trip with local experts before you arrive.",
+    ko: "질문 몇 개에 답하면 서울 여행 일정을 날짜별로 자동으로 만들어 드려요. 첫날 일정 하나는 무료, 가입 없음.",
+    en: "Answer a few questions and get a day-by-day Seoul itinerary, made automatically. One full Day 1 plan free, no sign-up.",
   }),
   // 출시 전까지 색인 금지. robots.ts 는 크롤러가 지켜줄 때만 듣지만,
   // 이 헤더는 이미 들어온 크롤러에게도 "담지 마라"고 말한다. 둘 다 둔다.
