@@ -101,7 +101,7 @@ export default async function ConsultPage({
     return shell(
       <>
         <h1 className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,3rem)] leading-tight tracking-tight">
-          {t({ ko: "전체 일정은 준비 중입니다.", en: "The full plan isn’t open yet." })}
+          {t({ ko: "카드 결제를 준비 중입니다.", en: "Card payment is coming soon." })}
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-[var(--c-text-2)]">
           {t({

@@ -250,7 +250,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
           ) : (
             // 신청을 닫아 둔 동안 (lib/orders.ts). 버튼처럼 보이지 않게, 누를 수 없는 글로만 둔다
             <p className="mt-8 text-base font-medium text-[var(--c-text)]">
-              {t({ ko: "전체 일정은 준비 중입니다", en: "The full plan isn’t open yet" })}
+              {t({ ko: "카드 결제를 준비 중입니다", en: "Card payment is coming soon" })}
             </p>
           )}
           <CopyLinkButton />

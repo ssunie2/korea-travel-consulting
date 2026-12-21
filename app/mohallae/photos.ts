@@ -5,6 +5,7 @@ import { SEOUL_PHOTOS, type Slot } from "./photo-ledger";
 // 서울 사진 (사진 대장 photo-ledger.ts). **이 파일에서만 불러온다** — 다른 파일이 직접 불러오면 검사가 막는다.
 import gyeonghoeru from "@/public/mohallae/seoul/gyeonghoeru.jpg";
 import seochonInwangsan from "@/public/mohallae/seoul/seochon-inwangsan.jpg";
+import seochonInwangsanOg from "@/public/mohallae/seoul/seochon-inwangsan-og.jpg";
 import bukchonLane from "@/public/mohallae/seoul/bukchon-lane.jpg";
 import samcheongWall from "@/public/mohallae/seoul/samcheong-wall.jpg";
 import hanokCourtyard from "@/public/mohallae/seoul/hanok-courtyard.jpg";
@@ -26,6 +27,7 @@ import olympicLonetree from "@/public/mohallae/seoul/olympic-lonetree.jpg";
 const FILES: Record<string, StaticImageData> = {
   gyeonghoeru,
   "seochon-inwangsan": seochonInwangsan,
+  "seochon-inwangsan-og": seochonInwangsanOg,
   "bukchon-lane": bukchonLane,
   "samcheong-wall": samcheongWall,
   "hanok-courtyard": hanokCourtyard,

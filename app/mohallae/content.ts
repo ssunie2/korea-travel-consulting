@@ -323,7 +323,8 @@ export const steps: { tag: Pair<string>; title: Pair<string>; body: Pair<string>
     },
   },
   {
-    tag: { ko: "$25부터", en: "From $25" },
+    // 카드 결제를 열기 전까지 (뮤조 리뷰 2026-12-21). 열 때 '$25부터 / From $25' 로 되돌린다 — lib/orders.ts 의 목록 참고
+    tag: { ko: "결제 준비 중", en: "Coming soon" },
     title: { ko: "원하는 날만 여세요", en: "Open only the days you want" },
     body: {
       ko: "같이 열수록 하루 값이 내려가요. 고른 날의 안이 전부 열려요.",
@@ -362,20 +363,14 @@ export const plans = {
     name: { ko: "원하는 날만 열기", en: "Open the days you want" },
     price: "$25",
     from: { ko: "부터", en: "from" },
+    // 칸 머리의 작은 글 — 무료 칸의 '언제나' 자리. 영어는 'from' 을 여기로 올려 값 줄을 짧게 한다
+    perDay: { ko: "하루", en: "Per day, from" },
     /**
-     * 출시 기념가 (써니 2026-11-01, 안 3). 지금 값에 줄을 긋지 않고, 언제부터 얼마로 오르는지를 알린다.
-     * **알린 날에 실제로 올려야 한다** — 오르지 않을 값을 예고하면 거짓 표시가 된다(표시광고법).
-     * 그날(ends, 서울 0시)이 되면 화면에서 출시 기념가 표시가 저절로 사라진다 — 그때 위 price·ladder 를 새 값으로 바꾼다.
-     * 날짜·값(12월 1일, 첫날 $40)은 써니가 정하기 전 예시값이다 — 정해지면 여기 한 곳만 고친다.
-     * 남은 날(D-30)은 진짜 날짜로 센다. 날짜를 미루며 계속 '곧 오른다'고 하면 거짓 시간제한이 된다.
+     * 카드 결제(PG)를 아직 열지 않아서 다는 표 (뮤조 리뷰 2026-12-21). 일정은 준비됐고, 막힌 건 결제뿐이다.
+     * 손님이 결과 화면에서 누르고 나서야 막히지 않게 첫 화면에서 먼저 알린다. 결제를 열면(lib/orders.ts) 표는 저절로 빠진다.
+     * 출시 기념가(언제부터 얼마로 오르는지 알리던 표시)는 뺐다 — 알린 날(12월 1일)에 값을 올리지 않으면 거짓 표시가 된다(표시광고법).
      */
-    launch: {
-      ends: "2026-12-01",
-      badge: { ko: "출시 기념가", en: "Launch price" },
-      now: { ko: "지금", en: "Now, from" },
-      later: { ko: "12월 1일부터 첫날", en: "1st day from Dec 1" },
-      laterPrice: "$40",
-    },
+    soon: { ko: "카드 결제 준비 중", en: "Card payment coming soon" },
     ladder: {
       ko: ["첫 번째 날 $25", "2–4번째 날 $15", "5번째 날부터 $10"],
       en: ["1st day $25", "2nd–4th day $15", "5th day on $10"],
@@ -399,8 +394,8 @@ export const plans = {
       ],
     },
     how: {
-      ko: "무료 결과 화면에서 날을 골라 열 수 있어요. 여행 시작 전까지 날을 더 열면 할인이 이어져요.",
-      en: "Pick the days to open right from your free results. Open more days before your trip starts and the discount carries on.",
+      ko: "카드 결제가 열리면 무료 결과 화면에서 날을 골라 열 수 있어요. 여행 시작 전까지 날을 더 열면 할인이 이어져요.",
+      en: "Once card payment opens, you can pick days right from your free results. Open more days before your trip starts and the discount carries on.",
     },
   },
 };
