@@ -96,29 +96,10 @@ export default async function ConsultPage({
     </div>
   );
 
-  // 신청을 닫아 둔 동안 (써니 결정 2026-10-11, lib/orders.ts). 폼 대신 안내만 둔다
-  if (!PAID_ORDERS_OPEN) {
-    return shell(
-      <>
-        <h1 className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,3rem)] leading-tight tracking-tight">
-          {t({ ko: "전체 일정은 준비 중입니다.", en: "The full plan isn’t open yet." })}
-        </h1>
-        <p className="mt-5 text-lg leading-relaxed text-[var(--c-text-2)]">
-          {t({
-            ko: "지금은 신청을 받지 않습니다. 준비가 끝나면 이 화면에서 신청하실 수 있습니다.",
-            en: "We’re not taking orders for it right now. Once it’s ready, you can get it right here.",
-          })}
-        </p>
-        <p className="mt-8 leading-relaxed text-[var(--c-text-2)]">
-          {t({ ko: "무료 초안은 그대로 있습니다 —", en: "Your free draft stays where it is —" })}{" "}
-          <Link href={`/plan/${plan.id}`} className="underline underline-offset-4 hover:text-[var(--c-accent)]">
-            {t({ ko: "이 링크를 보관하세요", en: "keep this link" })}
-          </Link>
-          .
-        </p>
-      </>
-    );
-  }
+  // 신청을 닫아 둔 동안 (써니 결정 2026-10-11, lib/orders.ts) — 예전 디자인의 안내 화면 대신
+  // 새 디자인의 무료 초안 화면으로 보낸다. 그 화면이 '전체 일정은 준비 중입니다'를 이미 보여 준다 (써니 2026-12-05).
+  // 신청을 다시 열 때는 결제 흐름을 새 디자인으로 만들면서 이 줄을 지운다.
+  if (!PAID_ORDERS_OPEN) redirect(`/mohallae/plan/${plan.id}`);
 
   if (sent) {
     return shell(
