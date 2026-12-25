@@ -9,9 +9,8 @@ const display = Instrument_Serif({
   variable: "--font-display",
 });
 
-// TODO(출시 전): CONTACT 를 실제 이메일로 바꾼다. 지금은 placeholder라 요청이 도착하지 않는다.
-const CONTACT = "hello@example.com";
-const UPDATED = "19 September 2026";
+const CONTACT = "hello@mohallae.com";
+const UPDATED = "23 December 2026";
 
 export const metadata = {
   title: t({ ko: "취소·환불 규정 — mohallae", en: "Cancellations & Refunds — mohallae" }),

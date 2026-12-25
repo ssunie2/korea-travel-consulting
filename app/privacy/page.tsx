@@ -10,9 +10,8 @@ const display = Instrument_Serif({
 });
 
 // TODO(출시 전): 사업자등록이 끝나면 상호·대표자·사업자등록번호·주소를 채운다.
-// TODO(출시 전): CONTACT 를 실제 이메일로 바꾼다. 지금은 placeholder라 문의가 도착하지 않는다.
-const CONTACT = "hello@example.com";
-const UPDATED = "12 August 2026";
+const CONTACT = "hello@mohallae.com";
+const UPDATED = "23 December 2026";
 
 export const metadata = {
   title: t({ ko: "개인정보 처리방침 — mohallae", en: "Privacy Policy — mohallae" }),
