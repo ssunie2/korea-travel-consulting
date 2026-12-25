@@ -1,5 +1,6 @@
 import { Type } from '@google/genai'
 import type { FreeItinerary, PlanInput } from './types'
+import { seoulSection } from './seoul-picks.ts'
 
 /**
  * 결과의 모양을 API에게 강제한다. 글로 "이 형식으로 줘"라고 부탁만 하면
@@ -156,7 +157,7 @@ Trip:
 ${shape(input)}${input.dietary?.length ? `- MUST WORK AROUND: ${input.dietary.join(', ')}\n  Every food recommendation has to respect this. Do not suggest anything they cannot eat or reach.` : ''}
 - Stay inside the places listed above. Do not add cities they did not ask for.
 
-THIS IS A TEASER, NOT THE FULL PLAN. Follow these limits exactly:
+${seoulSection(input)}THIS IS A TEASER, NOT THE FULL PLAN. Follow these limits exactly:
 - Each day: a short theme + EXACTLY 3 activities (morning, afternoon, evening). One line each.
 - Vary the times across days. A market wakes early, a night view needs dusk, a temple closes at 17:00.
   Do NOT reuse the same three clock times every day — that reads as a template, not a plan.
