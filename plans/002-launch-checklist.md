@@ -38,7 +38,7 @@
 | 3 | `app/layout.tsx` | `robots: { index: false, follow: false }` | 두 줄 삭제 |
 | 4 | `app/page.tsx` | `public/seoul-blue-hour.jpg` (AI 생성 그림) | 실제 사진으로 교체 |
 | 5 | `lib/weather.ts` | Open-Meteo (무료 등급 = **비상업용**) | 기상청 API 로 |
-| 6 | `app/privacy/page.tsx:13` | `const CONTACT = "hello@example.com"` | 진짜 주소로 |
+| 6 | `app/privacy/page.tsx:13` | ~~`const CONTACT = "hello@example.com"`~~ → `hello@mohallae.com` (PR #102 머지 완료, 2026-12-25) | ✅ 완료 |
 
 코드 밖에 있는 것도 둘 있다 — 파일에 표시가 없으니 **문서에만 적힌다**:
 

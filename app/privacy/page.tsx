@@ -11,7 +11,7 @@ const display = Instrument_Serif({
 
 // TODO(출시 전): 사업자등록이 끝나면 상호·대표자·사업자등록번호·주소를 채운다.
 const CONTACT = "hello@mohallae.com";
-const UPDATED = "23 December 2026";
+const UPDATED = "25 December 2026";
 
 export const metadata = {
   title: t({ ko: "개인정보 처리방침 — mohallae", en: "Privacy Policy — mohallae" }),
@@ -83,6 +83,11 @@ const processors = [
     name: "Google (Gemini API)",
     role: t({ ko: "보내주신 여행 정보로 초안 일정을 작성", en: "Writes your draft itinerary from the trip details you submit" }),
     where: t({ ko: "국외", en: "Outside Korea" }),
+  },
+  {
+    name: "Zoho (Zoho Mail)",
+    role: t({ ko: "문의 메일 수신·보관", en: "Receiving and storing inquiry emails" }),
+    where: t({ ko: "미국", en: "United States" }),
   },
 ];
 
@@ -166,13 +171,13 @@ export default function PrivacyPolicy() {
                 ko: [
                   "선택 항목입니다. 비워두셔도 초안은 나옵니다.",
                   "적으신다는 것은 그 내용을 반영해 달라는 뜻이고, 저희가 보관하는 이유도 그것뿐입니다.",
-                  "초안이 그 조건을 피해 가도록 구글 Gemini API 로 보냅니다. 그 외에는 아무 데도 가지 않습니다.",
+                  "초안이 그 조건을 피해 가도록 구글 Gemini API 로 보냅니다. 이메일로 알려주신 경우가 아니면 다른 곳으로 보내지 않습니다.",
                   "일정을 쓰는 것 말고 다른 용도로는 절대 쓰지 않습니다.",
                 ],
                 en: [
                   "It is optional. You can leave it empty and still get a draft.",
                   "By filling it in, you are asking us to use it — that is the only reason we hold it.",
-                  "It is sent to Google's Gemini API so your draft can work around it. Nothing else receives it.",
+                  "It is sent to Google's Gemini API so your draft can work around it. Apart from what you send us by email, it is not sent anywhere else.",
                   "It is never used for anything other than writing your itinerary.",
                 ],
               }),
@@ -187,8 +192,8 @@ export default function PrivacyPolicy() {
           </ul>
           <p className="mt-4 leading-relaxed text-[var(--c-text-2)]">
             {t({
-              ko: "적기가 꺼려지시면 칸을 비워두시고, 연락이 닿은 뒤에 이메일로 알려주셔도 됩니다.",
-              en: "If you would rather not write it down, leave the box empty and tell us over email once we are in touch.",
+              ko: "적기가 꺼려지시면 칸을 비워두시고, 연락이 닿은 뒤에 이메일로 알려주셔도 됩니다. 그 메일은 Zoho 의 미국 문의 메일함에 저장됩니다.",
+              en: "If you would rather not write it down, leave the box empty and tell us over email once we are in touch. That email is stored in our Zoho inquiry mailbox in the United States.",
             })}
           </p>
         </section>
@@ -199,7 +204,7 @@ export default function PrivacyPolicy() {
             {t({ ko: "3. 또 누가 보는지", en: "3. Who else sees it" })}
           </h2>
           <p className="mt-4 leading-relaxed text-[var(--c-text-2)]">
-            {t({ ko: "이 서비스를 운영하는 데 세 곳을 씁니다. 각자 맡은 부분을 제공하기 위해서만 정보를 다룹니다.", en: "We use three companies to run this service. They only handle your details in order to provide their part of it." })}</p>
+            {t({ ko: "이 서비스를 운영하는 데 네 곳을 씁니다. 각자 맡은 부분을 제공하기 위해서만 정보를 다룹니다.", en: "We use four companies to run this service. They only handle your details in order to provide their part of it." })}</p>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -227,7 +232,7 @@ export default function PrivacyPolicy() {
             </table>
           </div>
           <p className="mt-5 leading-relaxed text-[var(--c-text-2)]">
-            {t({ ko: "구글이 초안을 쓰는 동안 여행 정보가 한국 밖으로 나갑니다. 이름·이메일·메신저 아이디는 구글로 보내지 않습니다 — 서울에 있는 저희 데이터베이스에만 저장됩니다.", en: "Your trip details leave Korea when Google writes your draft. Your name, email and messenger ID are never sent to Google — they are only stored in our database in Seoul." })}</p>
+            {t({ ko: "구글이 초안을 쓰는 동안 여행 정보가 한국 밖으로 나갑니다. 이름·이메일·메신저 아이디는 구글로 보내지 않습니다 — 이 사이트에서 받은 것은 서울에 있는 저희 데이터베이스에 저장됩니다. 다만 메일로 보내주신 내용은 Zoho 의 미국 메일함에 저장됩니다.", en: "Your trip details leave Korea when Google writes your draft. Your name, email and messenger ID are never sent to Google — what you submit on this site is stored in our database in Seoul. Anything you send us by email, however, is stored in our Zoho mailbox in the United States." })}</p>
         </section>
 
         {/* 4 */}
