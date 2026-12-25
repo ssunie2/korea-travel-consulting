@@ -349,15 +349,64 @@ export const STAYS: Choice[] = [
  * 1인 예산 — 현지에서 쓸 돈, 숙소·항공 빼고, 여행 전체 기준 (★★★ 지문 그대로).
  * 구간 숫자는 지금 폼과 같다. AI 에게는 기준을 글로 밝힌다: 지시문이 뒤에 " per person" 을 붙여서
  * "Whole trip, excl. stay & flights: 150,000–250,000 KRW per person" 으로 읽힌다 (서버 한도 60자 안)
+ *
+ * 카드 아래 '약 $110' 줄은 **고른 통화로 바꿔 보여 준다** (써니 2026-11-29: EUR·JPY 를 눌러도 $ 로 남아 있었다).
+ * 그래서 보기가 통화에 따라 달라지는 함수다 — budgetChoices. 아래 BUDGETS 는 통화를 고르기 전의 모습이다.
  */
-export const BUDGETS: Choice[] = [
-  choice("under150", "Whole trip, excl. stay & flights: under 150,000 KRW", "15만원 미만", "Under ₩150,000", "약 $110", "about $110"),
-  choice("150to250", "Whole trip, excl. stay & flights: 150,000–250,000 KRW", "15–25만원", "₩150,000–250,000", "약 $110–185", "about $110–185"),
-  choice("250to350", "Whole trip, excl. stay & flights: 250,000–350,000 KRW", "25–35만원", "₩250,000–350,000", "약 $185–260", "about $185–260"),
-  choice("350to500", "Whole trip, excl. stay & flights: 350,000–500,000 KRW", "35–50만원", "₩350,000–500,000", "약 $260–370", "about $260–370"),
-  choice("over500", "Whole trip, excl. stay & flights: over 500,000 KRW", "50만원 이상", "Over ₩500,000", "약 $370 이상", "about $370 and up"),
-  choice("undecided", "", "아직 몰라요", "Not sure yet", "취향부터 알아가는 중이에요", "Still working it out"),
+const BUDGET_RANGES: { id: string; value: string; ko: string; en: string; from?: number; to?: number }[] = [
+  { id: "under150", value: "Whole trip, excl. stay & flights: under 150,000 KRW", ko: "15만원 미만", en: "Under ₩150,000", to: 150_000 },
+  { id: "150to250", value: "Whole trip, excl. stay & flights: 150,000–250,000 KRW", ko: "15–25만원", en: "₩150,000–250,000", from: 150_000, to: 250_000 },
+  { id: "250to350", value: "Whole trip, excl. stay & flights: 250,000–350,000 KRW", ko: "25–35만원", en: "₩250,000–350,000", from: 250_000, to: 350_000 },
+  { id: "350to500", value: "Whole trip, excl. stay & flights: 350,000–500,000 KRW", ko: "35–50만원", en: "₩350,000–500,000", from: 350_000, to: 500_000 },
+  { id: "over500", value: "Whole trip, excl. stay & flights: over 500,000 KRW", ko: "50만원 이상", en: "Over ₩500,000", from: 500_000 },
 ];
+const UNDECIDED_BUDGET = choice("undecided", "", "아직 몰라요", "Not sure yet", "취향부터 알아가는 중이에요", "Still working it out");
+
+/**
+ * 1원이 몇 원인지가 아니라 **외화 1단위가 몇 원인지.** 하나은행 2026-11-27 고시 매매기준율
+ * (달러 1,342.70원 · 100엔 842.95원 · 유로 1,472.94원). '약'으로 보여 주는 값이라 몇 달에 한 번 고치면 된다.
+ * 반올림 단위: 달러·유로 5, 엔 1,000 — 카드에 '약 ¥17,795' 처럼 지나치게 정확한 숫자가 뜨지 않게.
+ */
+export const KRW_PER: Record<string, { rate: number; sign: string; step: number }> = {
+  USD: { rate: 1342.7, sign: "$", step: 5 },
+  EUR: { rate: 1472.94, sign: "€", step: 5 },
+  JPY: { rate: 8.4295, sign: "¥", step: 1000 },
+};
+
+/** 원화 금액을 고른 통화로 대략 — "$110", "¥18,000" */
+export function approx(krw: number, currency: string): string {
+  const c = KRW_PER[currency];
+  const v = Math.round(krw / c.rate / c.step) * c.step;
+  return `${c.sign}${v.toLocaleString("en-US")}`;
+}
+
+/** 카드 아래 줄. 원화면 없다 — 카드 제목이 이미 원화다 */
+function budgetNote(r: (typeof BUDGET_RANGES)[number], currency: string): Text | undefined {
+  if (!KRW_PER[currency]) return undefined;
+  const lo = r.from !== undefined ? approx(r.from, currency) : undefined;
+  const hi = r.to !== undefined ? approx(r.to, currency) : undefined;
+  // 지금까지와 같은 꼴: 미만은 '약 $110', 사이는 '약 $110–185', 이상은 '약 $370 이상'
+  if (lo && hi) return tx(`약 ${lo}–${hi.slice(KRW_PER[currency].sign.length)}`, `about ${lo}–${hi.slice(KRW_PER[currency].sign.length)}`);
+  if (hi) return tx(`약 ${hi}`, `about ${hi}`);
+  return tx(`약 ${lo} 이상`, `about ${lo} and up`);
+}
+
+/**
+ * 고른 통화에 맞춘 예산 보기. 통화를 아직 안 골랐으면 화면 언어의 기본 통화(defaultCurrency)를 따른다 —
+ * 한국어는 원화라 아래 줄이 없고, 영어는 달러. 여기서는 화면 언어를 모르므로 두 언어 글을 따로 채운다.
+ */
+export function budgetChoices(currency?: string): Choice[] {
+  return [
+    ...BUDGET_RANGES.map((r) => {
+      const note = currency
+        ? budgetNote(r, currency)
+        : (() => { const en = budgetNote(r, "USD"); return en ? tx("", en.en) : undefined; })();
+      return { id: r.id, value: r.value, title: tx(r.ko, r.en), ...(note ? { description: note } : {}) };
+    }),
+    UNDECIDED_BUDGET,
+  ];
+}
+export const BUDGETS: Choice[] = budgetChoices();
 export const CURRENCIES = ["KRW", "USD", "EUR", "JPY"] as const;
 
 export const ADVENTURES: Choice[] = [
@@ -620,7 +669,7 @@ export const STEPS: StepDef[] = [
     id: "budget", kind: "choice",
     q: tx("현지에서 쓸 1인 예산은 어느 정도예요?", "How much will each person spend in Seoul?"),
     help: tx("숙소·항공은 빼고, 여행 전체 기준이에요.", "Not counting flights or your stay — for the whole trip."),
-    fields: [{ key: "budget", options: BUDGETS }],
+    fields: [{ key: "budget", options: (a) => budgetChoices(a.currency?.[0]) }],
   },
   {
     id: "food", kind: "choice", mode: "detail",

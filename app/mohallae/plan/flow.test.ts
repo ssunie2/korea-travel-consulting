@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
   AIRPORTS, AREAS, BUDGETS, BUYS, CHILDREN, COMPANIONS, CURATED, ENDS, FOODS, INITIAL_STATE, INTERESTS, OPEN_PLACES, RIDES, STARTS, STEPS, TRANSPORTS,
-  autoAdvance, flowReducer, optionsFor, pack, panelPhotos, postcardPhotos, stepError, stepOrder, toPlanRequest, visibleFields,
+  approx, autoAdvance, flowReducer, optionsFor, pack, panelPhotos, postcardPhotos, stepError, stepOrder, toPlanRequest, visibleFields,
 } from "./flow.ts";
 import type { Answers, FlowState, PlanRequest, StepId } from "./flow.ts";
 
@@ -555,4 +555,27 @@ test("엽서 사진은 그 도시의 사진 카드와 겹치지 않는다 (같�
     const cards = new Set(city.experiences.map((e) => e.image));
     for (const photo of panelPhotos([place])) assert.ok(!cards.has(photo), `${place}: ${photo}`);
   }
+});
+
+/**
+ * 예산 카드 아래 '약 …' 줄이 고른 통화를 따라가는지 (써니 2026-11-29: EUR·JPY 를 눌러도 '약 $110' 그대로였다).
+ */
+test("예산 카드의 '약 …' 줄이 고른 통화로 바뀐다", () => {
+  const budget = STEPS.find((st) => st.id === "budget")!.fields[0];
+  const notes = (currency: string | undefined, lang: "ko" | "en") =>
+    optionsFor(budget, currency ? { currency: [currency] } : {}).map((o) => o.description?.[lang] ?? "");
+
+  assert.deepEqual(notes("USD", "ko").slice(0, 5), ["약 $110", "약 $110–185", "약 $185–260", "약 $260–370", "약 $370 이상"]);
+  assert.deepEqual(notes("EUR", "ko").slice(0, 5), ["약 €100", "약 €100–170", "약 €170–240", "약 €240–340", "약 €340 이상"]);
+  assert.deepEqual(notes("JPY", "en").slice(0, 5), ["about ¥18,000", "about ¥18,000–30,000", "about ¥30,000–42,000", "about ¥42,000–59,000", "about ¥59,000 and up"]);
+  // 원화를 고르면 아래 줄이 없다 — 카드 제목이 이미 원화
+  assert.deepEqual(notes("KRW", "ko").slice(0, 5), ["", "", "", "", ""]);
+  // 아직 안 골랐으면 화면 언어의 기본 통화: 한국어 = 원화(줄 없음), 영어 = 달러
+  assert.deepEqual(notes(undefined, "ko").slice(0, 5), ["", "", "", "", ""]);
+  assert.equal(notes(undefined, "en")[0], "about $110");
+  // '아직 몰라요'는 통화와 상관없다
+  assert.equal(notes("JPY", "ko")[5], "취향부터 알아가는 중이에요");
+  // 고르는 값(AI 로 가는 글)은 통화와 상관없이 같다
+  assert.deepEqual(optionsFor(budget, { currency: ["JPY"] }).map((o) => o.value), BUDGETS.map((o) => o.value));
+  assert.equal(approx(150_000, "USD"), "$110");
 });
