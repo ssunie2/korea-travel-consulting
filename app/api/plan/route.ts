@@ -3,6 +3,7 @@ import { validatePlanInput } from '@/lib/validate'
 import { fixSlips } from '@/lib/slips'
 import { generateJson } from '@/lib/ai'
 import { buildFreeDraftPrompt, freeItinerarySchema } from '@/lib/prompt'
+import { clashNote, closedClashes } from '@/lib/seoul-picks'
 import type { FreeItinerary } from '@/lib/types'
 
 // AI 생성에 실측 12.7초가 걸린다(gemini-3.5-flash 시절). 기본 상한에 걸려 잘리면 손님은 원인 모를 실패를 본다.
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
   const input = parsed.value
 
   let itinerary: FreeItinerary
+  const started = Date.now()
   try {
     // 품질 우선 (써니 2026-11-14): 상한 120초, 그중 112초를 AI 에 쓴다(나머지는 저장할 시간).
     // 좋은 모델에 약 90초를 다 주고, 가벼운 모델은 좋은 모델이 오류·붐빔으로 실패하거나 90초를 넘겼을 때만 쓴다.
@@ -51,6 +53,24 @@ export async function POST(req: Request) {
       fallbackModel: 'gemini-3.5-flash-lite',
       primaryShare: 0.8,
     })
+    // 쉬는 날에 궁궐을 넣었으면 한 번 다시 만든다 (2026-11-29: 화요일에 경복궁이 나왔다) — lib/seoul-picks.ts
+    // 남은 시간이 넉넉할 때만. 다시 만들다 실패하면 처음 것을 쓴다 — 손님에게 오류를 보이는 것보다 낫다
+    const clashes = closedClashes(itinerary, input)
+    const left = 112_000 - (Date.now() - started)
+    if (clashes.length && left > 30_000) {
+      console.warn('closed-day clash, regenerating:', clashes)
+      try {
+        const again = await generateJson<FreeItinerary>(buildFreeDraftPrompt(input) + clashNote(clashes), freeItinerarySchema, {
+          budgetMs: left - 2_000,
+          thinking: 'low',
+          fallbackModel: 'gemini-3.5-flash-lite',
+          primaryShare: 0.8,
+        })
+        if (closedClashes(again, input).length < clashes.length) itinerary = again
+      } catch (e) {
+        console.error('regenerate after closed-day clash failed, keeping the first draft:', e)
+      }
+    }
     // AI 가 자꾸 틀리는 말(한복 ↔ 한옥)을 저장 전에 바로잡는다 — lib/slips.ts
     itinerary = fixSlips(itinerary)
   } catch (e) {
