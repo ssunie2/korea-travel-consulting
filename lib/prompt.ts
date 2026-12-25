@@ -111,6 +111,37 @@ function shape(input: PlanInput): string {
  * 병원은 더 무겁다. 외국인환자 유치업 등록 없이 병원을 소개하면 형사처벌 대상이라
  * **이름을 아예 말하지 않게** 막는다.
  */
+/**
+ * 이 글을 읽는 사람은 **한국에 사는 사람이 아니라 외국인 여행객**이다 (써니 2026-12-05).
+ *
+ * 시험 유료 일정의 팁에 "온누리상품권 모바일 충전 앱을 쓰면 10% 할인"이 나왔다 — 한국 휴대폰 본인인증과
+ * 한국 계좌가 있어야 쓸 수 있어서 여행객은 따라 할 수 없다. 팁은 "한국 사람은 다 아는데 외국인은 모르는 것"으로.
+ * 아래 예시는 사실인 것만 골랐다 (숫자는 바뀌므로 넣지 않았다). 무료 초안·유료 일정 지시문 둘 다에 들어간다.
+ */
+const FOREIGN_VISITOR = `## Who reads this — a foreign visitor, not someone who lives in Korea
+
+Every tip is for a person who has never lived in Korea. The tips worth paying for are the things
+every Korean knows without thinking, but a visitor would never guess. That is what makes us trusted.
+
+The kind of thing we mean (use one only where it truly fits that stop — never the same one twice):
+- how a place works on the spot: pay first at the counter or a kiosk; press the bell on the table to
+  call staff; side dishes are free and refilled if you ask; water and cutlery are often self-serve;
+  many barbecue places will not serve a single portion for one person
+- getting around: on buses, tap your transit card again when you get off, or you lose the transfer
+  discount; Naver Map or Kakao Map work far better than Google Maps for walking and transit here
+- manners locals notice: the quiet carriages and priority seats on the subway; shoes off where
+  there is floor seating; no tipping anywhere
+- money: shops with a Tax Free sign refund tax on the spot if they show their passport;
+  some market stalls prefer cash
+
+NEVER suggest anything a short-term visitor cannot use: anything that needs a Korean phone number
+in their own name, Korean identity verification, a Korean bank account or a resident registration
+number. That rules out Onnuri gift certificates (온누리상품권) and their discount, Korean-only payment
+apps, and delivery or booking apps that need Korean ID. If a saving or service depends on those,
+leave it out — it is not a tip for them.
+
+`
+
 const BOUNDARY = `## What you are — this is a legal line, not a style preference
 
 You produce written information. You never act for the traveller, and neither does the
@@ -170,6 +201,7 @@ THIS IS A TEASER, NOT THE FULL PLAN. Follow these limits exactly:
 - Give EXACTLY ONE insider tip for the whole trip — pick the single most surprising thing a
   first-time visitor would get wrong. Make it specific and concrete, not generic advice.
   This one tip is what convinces them we know Korea. Make it count.
+  It must be something a foreign visitor can actually use — see "Who reads this" below.
 - Name only ONE place to stay and ONE place to eat, names only, no explanation.
 - Give a cost estimate only, no breakdown. ${input.travelers > 1
     ? `**Write BOTH per person AND the group total**,
@@ -179,7 +211,7 @@ THIS IS A TEASER, NOT THE FULL PLAN. Follow these limits exactly:
 - Do NOT include: per-activity tips, alternative options, photo spots, what to wear,
   packing lists, or booking instructions. Those belong to the paid consultation.
 
-${BOUNDARY}
+${FOREIGN_VISITOR}${BOUNDARY}
 
 Write everything in ${languageName(input.language)} — including "travel" and "totalEstimate".
 The English examples in this prompt only show the shape. Never copy their English words.${input.language === 'ko' ? `
@@ -402,13 +434,13 @@ ${draft ? draftSection(draft, input.durationDays) : ''}## 1. Route — this is t
 
 ## 3. Depth they did not get for free
 
-- EVERY activity gets tips: the must-do, a specific trap to avoid, something only a local
-  would know, and whether it needs booking ahead.
+- EVERY activity gets tips: the must-do, a specific trap to avoid, something every Korean knows
+  but a foreign visitor would not, and whether it needs booking ahead. See "Who reads this" below.
 - 5 places to stay, 5 to eat, 5 cafes — each with the reason it is on the list.
 - Cost split by accommodation / dining / transport / activities.
 - Weather for those exact dates, what to wear, what to pack.
 
-${BOUNDARY}
+${FOREIGN_VISITOR}${BOUNDARY}
 
 Write everything in ${languageName(input.language)}.
 Tone: a professional who has done this route many times. Specific, calm, never salesy.`
